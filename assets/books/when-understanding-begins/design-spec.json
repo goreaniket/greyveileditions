@@ -1,4 +1,4 @@
-{
+﻿{
   "bookSlug": "when-understanding-begins",
   "title": "When Understanding Begins",
   "collection": "The Human Paradox Collection",
@@ -96,7 +96,6 @@
   },
   "coverSpecification": {
     "sourceAsset": {
-      "originalRepositoryFile": "/projects/human-mind/assets/covers/when understanding begins .jpeg",
       "preservedAsset": "/assets/books/when-understanding-begins/cover/cover-source.png",
       "format": "JPEG original preserved as PNG reference",
       "pixelDimensions": "1023 x 1537",
@@ -105,7 +104,7 @@
       "containsPublisherBranding": true
     },
     "websiteAsset": {
-      "path": "/assets/books/when-understanding-begins/cover/front-cover.webp",
+      "path": "/assets/books/when-understanding-begins/cover/front-cover.png",
       "format": "WEBP",
       "pixelDimensions": "1023 x 1537",
       "fileSizeBytes": 91528,

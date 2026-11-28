@@ -1104,7 +1104,7 @@ const bindAuthStateRefresh = async () => {
 refreshAuthAndContentVisibility();
 bindAuthStateRefresh();
 window.addEventListener("greyveil:purchase-complete", () => refreshAuthAndContentVisibility("purchase-complete"));
-import(localAssetUrl("purchases.js")).catch((error) => {
+import(localAssetUrl("purchases.js?v=20261128")).catch((error) => {
   console.info("Checkout controls could not be initialized.", {
     name: error?.name,
     message: error?.message,

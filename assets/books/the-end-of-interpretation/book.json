@@ -12,9 +12,9 @@
   "author": "Lalit R. Mishra",
   "publisher": "Greyveil Editions",
   "editionYear": "2026",
-  "coverUrl": "/projects/human-paradox/assets/covers/the%20end%20of%20interpretation.jpeg",
+  "coverUrl": "/assets/books/the-end-of-interpretation/cover/front-cover.png",
   "cover": {
-    "web": "/assets/books/the-end-of-interpretation/cover/front-cover.webp",
+    "web": "/assets/books/the-end-of-interpretation/cover/front-cover.png",
     "print": "/assets/books/the-end-of-interpretation/cover/front-cover-print.png",
     "source": "/assets/books/the-end-of-interpretation/cover/cover-source.png",
     "alt": "The End of Interpretation book cover"

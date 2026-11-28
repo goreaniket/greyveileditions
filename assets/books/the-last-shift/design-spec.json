@@ -1,4 +1,4 @@
-{
+﻿{
   "bookSlug": "the-last-shift",
   "title": "The Last Shift",
   "collection": "The Human Paradox Collection",
@@ -7,7 +7,6 @@
   "designPurpose": "A quiet psychological reader identity built around emotional distance, gradual transition, and small displaced marks that feel like thoughts moving out of alignment.",
   "coverSpecification": {
     "sourceAsset": {
-      "originalRepositoryFile": "/projects/human-mind/assets/covers/the last shift.jpeg",
       "preservedAsset": "/assets/books/the-last-shift/cover/cover-source.png",
       "format": "JPEG original preserved as PNG reference",
       "pixelDimensions": "1023 x 1537",
@@ -19,7 +18,7 @@
       "containsPublisherBranding": true
     },
     "websiteAsset": {
-      "path": "/assets/books/the-last-shift/cover/front-cover.webp",
+      "path": "/assets/books/the-last-shift/cover/front-cover.png",
       "format": "WEBP",
       "pixelDimensions": "1023 x 1537",
       "fileSizeBytes": 113478,
@@ -297,7 +296,7 @@
       "subtle final-page bottom wash"
     ],
     "maximumRuleWidth": "96px",
-    "maximumOpacity": 0.50,
+    "maximumOpacity": 0.5,
     "prohibited": [
       "floral ornaments",
       "asterisk dividers",
@@ -408,7 +407,7 @@
     },
     "coverRules": {
       "digitalReader": {
-        "asset": "/assets/books/the-last-shift/cover/front-cover.webp",
+        "asset": "/assets/books/the-last-shift/cover/front-cover.png",
         "fit": "contain",
         "mustPreserveCompleteArtwork": true,
         "mayCrop": false,

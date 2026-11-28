@@ -11,9 +11,9 @@
   "author": "Lalit R. Mishra",
   "publisher": "Greyveil Editions",
   "editionYear": "2026",
-  "coverUrl": "/projects/human-mind/assets/covers/the%20loop%20within.jpeg",
+  "coverUrl": "/assets/books/the-loop-within/cover/front-cover.png",
   "cover": {
-    "web": "/assets/books/the-loop-within/cover/front-cover.webp",
+    "web": "/assets/books/the-loop-within/cover/front-cover.png",
     "print": "/assets/books/the-loop-within/cover/front-cover-print.png",
     "source": "/assets/books/the-loop-within/cover/cover-source.png",
     "alt": "The Loop Within book cover"

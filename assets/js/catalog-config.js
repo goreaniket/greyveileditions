@@ -23,7 +23,7 @@ export const bookReaderPath = (book, series) => {
 
 export const bookCoverPath = (book) => {
   const slug = cleanSlug(book?.slug)
-  return slug ? `/assets/books/${slug}/cover/front-cover.webp` : ''
+  return slug ? `/assets/books/${slug}/cover/front-cover.png` : ''
 }
 
 export const SERIES_ARTWORK_PATHS = Object.freeze({
@@ -38,7 +38,7 @@ export const seriesCoverPath = (series) => {
     || (slug ? `/assets/images/${slug.replaceAll('-', ' ')}.jpeg` : '')
 }
 
-export const COVER_FALLBACK_PATH = '/assets/images/greyveil-logo.png'
+export const COVER_FALLBACK_PATH = '/assets/images/greyveil-green-logo.jpeg'
 
 export const bindCoverFallback = (image) => {
   if (!image) return

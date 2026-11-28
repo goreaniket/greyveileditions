@@ -1,4 +1,4 @@
-{
+﻿{
   "bookSlug": "the-end-of-interpretation",
   "title": "The End of Interpretation",
   "collection": "The Human Paradox Collection",
@@ -90,8 +90,8 @@
   "contentsStyle": "Drawer uses scoped accent border, active row wash, and manuscript-derived jump labels.",
   "feedbackStyle": "Natural-height mobile expansion, no nested mobile scroll, full-width mobile fields, existing endpoint and payload.",
   "coverSpecification": {
-    "source": "projects/human-paradox/assets/covers/the end of interpretation.jpeg",
-    "web": "cover/front-cover.webp",
+    "source": "cover/cover-source.png",
+    "web": "cover/front-cover.png",
     "printReference": "cover/front-cover-print.png",
     "sourceCopy": "cover/cover-source.png",
     "dimensions": "1024x1536",

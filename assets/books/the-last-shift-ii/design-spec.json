@@ -1,4 +1,4 @@
-{
+﻿{
   "bookSlug": "the-last-shift-ii",
   "title": "The Last Shift II",
   "collection": "The Human Paradox Collection",
@@ -108,7 +108,6 @@
   },
   "coverSpecification": {
     "sourceAsset": {
-      "originalRepositoryFile": "/projects/human-mind/assets/covers/the last shift pt-2 .jpeg",
       "preservedAsset": "/assets/books/the-last-shift-ii/cover/cover-source.png",
       "format": "JPEG original preserved as PNG reference",
       "pixelDimensions": "1023 x 1537",
@@ -121,7 +120,7 @@
       "note": "The official artwork contains Greyveil Editions branding, series/book, title, Part II, second-layer subtitle, and lower tagline; no author name is visible on the cover image."
     },
     "websiteAsset": {
-      "path": "/assets/books/the-last-shift-ii/cover/front-cover.webp",
+      "path": "/assets/books/the-last-shift-ii/cover/front-cover.png",
       "format": "WEBP",
       "pixelDimensions": "1023 x 1537",
       "fileSizeBytes": 107570,

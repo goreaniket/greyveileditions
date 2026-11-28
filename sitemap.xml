@@ -1,163 +1,204 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://greyveileditions.site/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/images/greyveil-green-logo.jpeg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://greyveileditions.site/library/</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://greyveileditions.site/connect/discover/</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://greyveileditions.site/community/</loc>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/privacy/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://greyveileditions.site/terms/</loc>
+    <lastmod>2026-11-28</lastmod>
+  </url>
+  <url>
+    <loc>https://greyveileditions.site/refund-policy/</loc>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/about/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/founder/</loc>
-    <lastmod>2026-11-10</lastmod>
-  </url>
-  <url>
-    <loc>https://greyveileditions.site/projects/</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-mind/</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-mind/books/the-last-shift.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-last-shift/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-mind/books/the-last-shift-ii.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-last-shift-ii/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-mind/books/the-quiet-i-started-living-with.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-quiet-i-started-living-with/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-mind/books/the-loop-within.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-loop-within/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-mind/books/when-understanding-begins.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/when-understanding-begins/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-paradox/</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-paradox/books/the-paradox-of-awareness.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-paradox-of-awareness/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-paradox/books/the-paradox-of-explanation.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-paradox-of-explanation/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-paradox/books/the-end-of-interpretation.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-end-of-interpretation/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-paradox/books/the-paradox-of-reality.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-paradox-of-reality/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-paradox/books/the-paradox-of-stillness.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-paradox-of-stillness/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-fiction/</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-fiction/books/the-fiction-of-awareness.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-fiction-of-awareness/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-fiction/books/the-fiction-of-meaning.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-fiction-of-meaning/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-fiction/books/the-fiction-of-becoming.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-fiction-of-becoming/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-fiction/books/the-fiction-of-human.html</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-fiction-of-human/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/contact/</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/credits/</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/copyright/</loc>
-    <lastmod>2026-08-03</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/inner-experience/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/lived-experience/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/expanded-experience/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/books/the-person-who-was-tired-of-being-strong/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-person-who-was-tired-of-being-strong/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/books/the-world-we-thought-we-saw/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-world-we-thought-we-saw/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/books/an-unknown-part-of-life/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/an-unknown-part-of-life/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/books/the-people-we-couldn-t-save/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-people-we-couldnt-save/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/books/between-birth-and-death/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/between-birth-and-death/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/books/the-things-we-did-right-and-still-lost/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-things-we-did-right-and-still-lost/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/books/the-life-we-forgot-while-building-a-life/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-life-we-forgot-while-building-a-life/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/books/the-world-that-never-leaves-us-alone/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-world-that-never-leaves-us-alone/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/books/the-distance-between-two-minds/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-distance-between-two-minds/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/projects/human-experience/books/the-enough-that-never-arrived/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
+    <image:image><image:loc>https://greyveileditions.site/assets/books/the-enough-that-never-arrived/cover/front-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://greyveileditions.site/founder-note/</loc>
-    <lastmod>2026-11-10</lastmod>
+    <lastmod>2026-11-28</lastmod>
   </url>
 </urlset>

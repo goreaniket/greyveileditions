@@ -1,20 +1,39 @@
 (() => {
-  const isHomepage = window.location.pathname === "/" || window.location.pathname === "/index.html";
-  const logoPath = isHomepage
-    ? "/assets/images/greyveil-logo.png?v=20261116"
-    : "/assets/images/greyveil-official-wordmark.svg?v=20261115";
+  const logoPath = "/assets/images/greyveil-green-logo.jpeg?v=20261128";
 
   const ensureStyles = () => {
     const existing = [...document.querySelectorAll('link[rel="stylesheet"]')]
       .find((link) => link.href.includes("/assets/css/global-navigation.css"));
     if (existing) {
-      if (!existing.href.includes("v=20261116")) existing.href = "/assets/css/global-navigation.css?v=20261116";
+      if (!existing.href.includes("v=20261128")) existing.href = "/assets/css/global-navigation.css?v=20261128";
       return;
     }
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = "/assets/css/global-navigation.css?v=20261116";
+    link.href = "/assets/css/global-navigation.css?v=20261128";
     document.head.append(link);
+  };
+
+  const ensureBrandMetadata = () => {
+    document.querySelectorAll('link[rel="icon"]').forEach((favicon) => favicon.remove());
+    const favicon = document.createElement("link");
+    favicon.rel = "icon";
+    favicon.type = "image/jpeg";
+    favicon.href = logoPath;
+    document.head.append(favicon);
+
+    const setDefaultMeta = (selector, attribute, key, content) => {
+      if (document.querySelector(selector)) return;
+      const meta = document.createElement("meta");
+      meta.setAttribute(attribute, key);
+      meta.content = content;
+      document.head.append(meta);
+    };
+    setDefaultMeta('meta[property="og:image"]', "property", "og:image", "https://greyveileditions.site/assets/images/greyveil-green-logo.jpeg");
+    setDefaultMeta('meta[property="og:image:alt"]', "property", "og:image:alt", "Official green three-leaf Greyveil Editions logo");
+    setDefaultMeta('meta[name="twitter:image"]', "name", "twitter:image", "https://greyveileditions.site/assets/images/greyveil-green-logo.jpeg");
+    setDefaultMeta('meta[name="twitter:image:alt"]', "name", "twitter:image:alt", "Official green three-leaf Greyveil Editions logo");
+    setDefaultMeta('meta[name="twitter:card"]', "name", "twitter:card", "summary_large_image");
   };
 
   const applyOfficialWordmark = () => {
@@ -25,8 +44,29 @@
       logo.className = "gv-global-logo";
       logo.src = logoPath;
       logo.alt = "Greyveil Editions";
-      logo.width = 156;
-      logo.height = 42;
+      logo.width = 1364;
+      logo.height = 768;
+      brand.replaceChildren(logo);
+    });
+
+    document.querySelectorAll("footer .footer-brand-name").forEach((brand) => {
+      const logo = document.createElement("img");
+      logo.className = "gv-footer-logo";
+      logo.src = logoPath;
+      logo.alt = "Greyveil Editions";
+      logo.width = 1364;
+      logo.height = 768;
+      brand.replaceChildren(logo);
+    });
+
+    document.querySelectorAll('footer a[href="/"]').forEach((brand) => {
+      if (!/^greyveil(?:\s+editions)?$/i.test(brand.textContent.trim())) return;
+      const logo = document.createElement("img");
+      logo.className = "gv-footer-logo";
+      logo.src = logoPath;
+      logo.alt = "Greyveil Editions";
+      logo.width = 1364;
+      logo.height = 768;
       brand.replaceChildren(logo);
     });
   };
@@ -46,31 +86,133 @@
       </a>
       <button class="gv-global-toggle" type="button" aria-expanded="false"
         aria-controls="gv-primary-navigation" aria-label="Open navigation">Menu</button>
-      <nav class="gv-global-nav" id="gv-primary-navigation" aria-label="Primary navigation">
-        <a href="/#explore">Discover</a><a href="/#mind">The Mind</a>
-        <a href="/#human">The Human</a><a href="/#connection">The Connection</a>
-        <a href="/#library">The Library</a><a href="/#collective">The Collective</a>
-        <a href="/connect/">Connect</a><a href="/contribute/">Contribute</a>
-        <a href="/#origin">The Origin</a>
-        <a class="gv-global-account nav-account" href="/auth/login/?next=%2Faccount%2F"
-          aria-label="Sign in or open My Space">Sign in / My Space <span aria-hidden="true">↘</span></a>
-      </nav>`;
+      <nav class="gv-global-nav" id="gv-primary-navigation" aria-label="Primary navigation"></nav>`;
     legacyHeader.replaceWith(header);
   };
 
+  const setTheme = (theme) => {
+    const resolved = theme === "dark" ? "dark" : "light";
+    document.documentElement.dataset.theme = resolved;
+    document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(resolved === "dark"));
+      button.setAttribute("aria-label", `Switch to ${resolved === "dark" ? "light" : "dark"} theme`);
+      button.textContent = resolved === "dark" ? "Light" : "Dark";
+    });
+    try {
+      localStorage.setItem("greyveil-theme", resolved);
+    } catch (error) {
+      console.warn("Greyveil theme preference could not be saved.", error);
+    }
+  };
+
+  const buildNavigation = () => {
+    const links = [
+      ["Home", "/"],
+      ["Library", "/library/"],
+      ["Explore", "/connect/discover/"],
+      ["About", "/about/"],
+      ["Community", "/community/"],
+      ["Contact", "/contact/"],
+      ["My Account", "/account/"],
+    ];
+    document.querySelectorAll(".gv-global-nav, .site-header .primary-nav").forEach((nav) => {
+      const fragment = document.createDocumentFragment();
+      links.forEach(([label, href]) => {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = label;
+        fragment.append(link);
+      });
+
+      const search = document.createElement("form");
+      search.className = "gv-header-search";
+      search.action = "/library/";
+      search.method = "get";
+      search.setAttribute("role", "search");
+      const input = document.createElement("input");
+      input.type = "search";
+      input.name = "q";
+      input.placeholder = "Search books";
+      input.setAttribute("aria-label", "Search books");
+      search.append(input);
+      const submit = document.createElement("button");
+      submit.type = "submit";
+      submit.textContent = "Search";
+      search.append(submit);
+      fragment.append(search);
+
+      const cart = document.createElement("a");
+      cart.className = "gv-header-cart";
+      cart.href = "/cart/";
+      cart.setAttribute("aria-label", "Shopping cart");
+      cart.append(document.createTextNode("Cart "));
+      const count = document.createElement("span");
+      count.dataset.cartCount = "";
+      count.textContent = "0";
+      cart.append(count);
+      fragment.append(cart);
+
+      const theme = document.createElement("button");
+      theme.type = "button";
+      theme.className = "gv-theme-toggle";
+      theme.dataset.themeToggle = "";
+      theme.textContent = "Dark";
+      theme.addEventListener("click", () => {
+        setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+      });
+      fragment.append(theme);
+      nav.replaceChildren(fragment);
+    });
+  };
+
+  const applyTheme = () => {
+    let theme = "";
+    try {
+      theme = localStorage.getItem("greyveil-theme") || "";
+    } catch (error) {
+      console.warn("Greyveil theme preference could not be read.", error);
+    }
+    if (!theme) theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    setTheme(theme);
+  };
+
+  const renderPublicFooter = () => {
+    if (/^\/admin(?:\/|$)/.test(window.location.pathname)) return;
+    let footer = document.querySelector("body > footer");
+    if (!footer) {
+      footer = document.createElement("footer");
+      document.body.append(footer);
+    }
+    footer.className = "gv-site-footer";
+    footer.innerHTML = `
+      <a class="gv-footer-brand" href="/" aria-label="Greyveil Editions, home">
+        <img class="gv-footer-logo" src="${logoPath}" alt="Greyveil Editions" width="1364" height="768">
+      </a>
+      <p>Independent publishing on the human experience.</p>
+      <nav aria-label="Footer navigation">
+        <a href="/library/">Library</a><a href="/about/">About</a>
+        <a href="/founder/">Founder</a><a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy</a><a href="/terms/">Terms</a>
+        <a href="/copyright/">Copyright</a><a href="/refund-policy/">Refunds</a>
+      </nav>
+      <small>© ${new Date().getFullYear()} Greyveil Editions. All rights reserved.</small>`;
+  };
+
   ensureStyles();
+  ensureBrandMetadata();
   createSharedHeader();
   applyOfficialWordmark();
-  const pageRoutes = new Map([
-    ["Discover", "/connect/discover/"], ["The Mind", "/projects/human-mind/"],
-    ["The Human", "/projects/human-experience/"], ["The Connection", "/connect/"],
-    ["The Library", "/projects/"], ["The Collective", "/community/"],
-    ["Connect", "/connect/"], ["Contribute", "/contribute/"], ["The Origin", "/founder/"],
-  ]);
-  document.querySelectorAll(".gv-global-header .gv-global-nav a, .site-header .primary-nav a").forEach((link) => {
-    const label = link.textContent.trim().replace(/[↘↗→]/g, "").trim();
-    if (pageRoutes.has(label)) link.setAttribute("href", pageRoutes.get(label));
-  });
+  buildNavigation();
+  applyTheme();
+  renderPublicFooter();
+  try {
+    const savedCart = JSON.parse(localStorage.getItem("greyveil-cart") || "[]");
+    document.querySelectorAll("[data-cart-count]").forEach((count) => {
+      count.textContent = String(Array.isArray(savedCart) ? savedCart.length : 0);
+    });
+  } catch (error) {
+    console.warn("Greyveil cart could not be read for the header.", error);
+  }
   document.querySelectorAll(".site-header").forEach((header) => {
     const toggle = header.querySelector(".menu-toggle");
     const nav = header.querySelector(".primary-nav");
@@ -121,17 +263,7 @@
   });
 
   const applyCoverMarks = () => {
-    const selector = ".book-cover-image, .library-card__cover img, .book-card img, .project-card img[src*='cover'], img[src*='/assets/books/'][src*='cover'], img[src*='/covers/']";
-    document.querySelectorAll(selector).forEach((image) => {
-      const parent = image.parentElement;
-      if (!parent || parent.querySelector(":scope > .gv-cover-publisher-mark")) return;
-      if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
-      const mark = document.createElement("span");
-      mark.className = "gv-cover-publisher-mark";
-      mark.setAttribute("aria-label", "Greyveil Editions");
-      mark.setAttribute("role", "img");
-      parent.append(mark);
-    });
+    document.querySelectorAll(".gv-cover-publisher-mark").forEach((mark) => mark.remove());
   };
   applyCoverMarks();
   new MutationObserver(applyCoverMarks).observe(document.body, { childList: true, subtree: true });
@@ -140,4 +272,9 @@
       name: error?.name, message: error?.message
     });
   });
+  if (!/^\/admin(?:\/|$)/.test(window.location.pathname)) {
+    import("/assets/js/storefront.js?v=20261128").catch((error) => {
+      console.error("Greyveil storefront could not be initialized.", error);
+    });
+  }
 })();

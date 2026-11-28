@@ -1,4 +1,4 @@
-{
+﻿{
   "bookSlug": "the-fiction-of-becoming",
   "title": "The Fiction of Becoming",
   "collection": "The Human Paradox Collection",
@@ -91,8 +91,8 @@
   "contentsStyle": "Drawer uses scoped accent border, active row wash, and manuscript-derived jump labels.",
   "feedbackStyle": "Natural-height mobile expansion, no nested mobile scroll, full-width mobile fields, existing endpoint and payload.",
   "coverSpecification": {
-    "source": "projects/human-fiction/assets/covers/the fiction of becoming.jpeg",
-    "web": "cover/front-cover.webp",
+    "source": "cover/cover-source.png",
+    "web": "cover/front-cover.png",
     "printReference": "cover/front-cover-print.png",
     "sourceCopy": "cover/cover-source.png",
     "dimensions": "1023x1537",

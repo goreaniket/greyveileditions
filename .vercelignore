@@ -17,3 +17,8 @@ assets/books/**/cover/cover-source.png
 assets/books/**/design-spec.json
 assets/books/**/book.json
 assets/books/**/chapters/
+assets/books/**/*.pdf
+assets/books/**/*.epub
+projects/**/*.pdf
+projects/**/books/**/*.pdf
+greyveil-2-preview/

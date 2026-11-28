@@ -38,20 +38,19 @@ const seriesDirectory = (book) => {
 
 const detailUrl = (book) => {
   const series = seriesDirectory(book);
-  if (series === 'human-experience') {
-    return `https://greyveileditions.site/projects/${series}/books/${bookSlug(book.title)}/`;
-  }
-  return `https://greyveileditions.site/projects/${series}/books/${bookSlug(book.title)}.html`;
+  const slug = book.title === "The People We Couldn't Save"
+    ? "the-people-we-couldn-t-save"
+    : bookSlug(book.title);
+  if (series === 'human-experience') return `/projects/${series}/books/${slug}/`;
+  return `/projects/${series}/books/${slug}.html`;
 };
 
 const coverUrl = (book) => {
   if (!siteAssetsAvailable) return null;
   if (book.series === 'The Human Experience') {
-    const extension = [6, 9].includes(Number(book.series_book_number)) ? 'png' : 'jpg';
-    const number = String(Number(book.series_book_number)).padStart(2, '0');
-    return `../projects/human-experience/covers/book-${number}.${extension}`;
+    return `../assets/books/${bookSlug(book.title)}/cover/front-cover.png`;
   }
-  return `../assets/books/${bookSlug(book.title)}/cover/front-cover.webp`;
+  return `../assets/books/${bookSlug(book.title)}/cover/front-cover.png`;
 };
 
 let catalogue;
@@ -1199,9 +1198,7 @@ const renderBooks = () => {
     card.append(cover, meta, make('h3', 'book-title', book.title), make('p', 'book-question', book.core_question));
     const link = make('a', 'book-link', 'Explore this title ↗');
     link.href = detailUrl(book);
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.setAttribute('aria-label', `Open ${book.title} on the existing Greyveil website in a new tab`);
+    link.setAttribute('aria-label', `View product details for ${book.title}`);
     link.addEventListener('click', () => recordReadingHistory(book));
     const save = make('button', 'save-book', savedBookSlugs.has(bookSlug(book.title)) ? 'Saved to this browser ✓' : 'Keep nearby +');
     save.type = 'button';

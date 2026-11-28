@@ -2,6 +2,66 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
     {
+      "source": "/projects",
+      "destination": "/library/",
+      "permanent": true
+    },
+    {
+      "source": "/projects/",
+      "destination": "/library/",
+      "permanent": true
+    },
+    {
+      "source": "/founder-story",
+      "destination": "/founder/",
+      "permanent": true
+    },
+    {
+      "source": "/founder-story/",
+      "destination": "/founder/",
+      "permanent": true
+    },
+    {
+      "source": "/about/lalit-rakesh-mishra",
+      "destination": "/founder/",
+      "permanent": true
+    },
+    {
+      "source": "/about/lalit-rakesh-mishra/",
+      "destination": "/founder/",
+      "permanent": true
+    },
+    {
+      "source": "/lalit-rakesh-mishra",
+      "destination": "/founder/",
+      "permanent": true
+    },
+    {
+      "source": "/lalit-rakesh-mishra/",
+      "destination": "/founder/",
+      "permanent": true
+    },
+    {
+      "source": "/greyveil-2-preview",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/greyveil-2-preview/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/projects/human-experience/books/the-people-we-couldnt-save",
+      "destination": "/projects/human-experience/books/the-people-we-couldn-t-save/",
+      "permanent": true
+    },
+    {
+      "source": "/projects/human-experience/books/the-people-we-couldnt-save/",
+      "destination": "/projects/human-experience/books/the-people-we-couldn-t-save/",
+      "permanent": true
+    },
+    {
       "source": "/(.*)",
       "has": [
         {

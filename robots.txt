@@ -6,8 +6,36 @@ Allow: /
 
 User-agent: Googlebot
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /reader/
+Disallow: /projects/*/books/*/reader/
+Disallow: /account/
+Disallow: /auth/
+Disallow: /cart/
+Disallow: /checkout/
+Disallow: /forgot-password/
+Disallow: /reset-password/
+Disallow: /purchased-books/
+Disallow: /order-confirmation/
+
+User-agent: Googlebot-Image
+Allow: /assets/images/
+Allow: /assets/books/
 
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /reader/
+Disallow: /projects/*/books/*/reader/
+Disallow: /account/
+Disallow: /auth/
+Disallow: /cart/
+Disallow: /checkout/
+Disallow: /forgot-password/
+Disallow: /reset-password/
+Disallow: /purchased-books/
+Disallow: /order-confirmation/
 
 Sitemap: https://greyveileditions.site/sitemap.xml

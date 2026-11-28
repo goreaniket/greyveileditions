@@ -374,9 +374,19 @@ const initCheckout = async () => {
       window.dispatchEvent(new CustomEvent('greyveil:purchase-complete', { detail: verification }))
       const destination = resolveCheckoutSuccessDestination({ selection, snapshot: refreshedSnapshot })
       const continueLink = node('[data-checkout-continue]')
-      continueLink.href = destination
+      let confirmationDestination = destination
+      try {
+        sessionStorage.setItem("greyveil:verified-order", JSON.stringify({
+          verifiedAt: Date.now(),
+          next: destination,
+        }))
+        confirmationDestination = "/order-confirmation/"
+      } catch (error) {
+        console.error("The verified checkout destination could not be saved for confirmation.", error)
+      }
+      continueLink.href = confirmationDestination
       scheduleCheckoutRedirect({
-        destination,
+        destination: confirmationDestination,
         onFailure: () => {
           continueLink.hidden = false
           setStatus(checkoutStatus, 'Payment successful. Continue when ready.', 'success')

@@ -12,9 +12,9 @@
   "author": "Lalit R. Mishra",
   "publisher": "Greyveil Editions",
   "editionYear": "2026",
-  "coverUrl": "/projects/human-paradox/assets/covers/the%20paradox%20of%20explanation.jpeg",
+  "coverUrl": "/assets/books/the-paradox-of-explanation/cover/front-cover.png",
   "cover": {
-    "web": "/assets/books/the-paradox-of-explanation/cover/front-cover.webp",
+    "web": "/assets/books/the-paradox-of-explanation/cover/front-cover.png",
     "print": "/assets/books/the-paradox-of-explanation/cover/front-cover-print.png",
     "source": "/assets/books/the-paradox-of-explanation/cover/cover-source.png",
     "alt": "The Paradox of Explanation book cover"

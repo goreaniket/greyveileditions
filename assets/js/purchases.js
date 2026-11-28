@@ -18,6 +18,7 @@ import {
 
 let initialized = false
 let entitlementRefreshRun = 0
+const PURCHASES_PAUSED = true
 
 const statusFor = (button) => {
   const described = button.getAttribute('aria-describedby')
@@ -42,6 +43,17 @@ const setStatus = (button, message = '', type = '') => {
 }
 
 const setPurchaseState = (button, state, detail = {}) => {
+  if (PURCHASES_PAUSED) {
+    button.classList.add('purchase-button')
+    button.classList.remove('purchase-button--resolving')
+    button.disabled = true
+    button.removeAttribute('aria-busy')
+    button.removeAttribute('aria-label')
+    button.dataset.purchaseAccessState = 'unavailable'
+    button.textContent = 'Purchases paused'
+    button.title = 'Greyveil Editions purchases are temporarily unavailable.'
+    return
+  }
   if (!button.dataset.purchaseDefaultLabel) button.dataset.purchaseDefaultLabel = button.textContent
   button.classList.add('purchase-button')
   button.classList.toggle('purchase-button--entitled', state === 'entitled')
@@ -147,10 +159,15 @@ const ensurePassOffer = (button, payload, snapshot, details) => {
 }
 
 const refreshPurchaseEntitlements = async () => {
-  const runId = ++entitlementRefreshRun
   const buttons = Array.from(document.querySelectorAll('[data-purchase-type]'))
     .filter((button) => !button.dataset.generatedPassOffer)
   if (!buttons.length) return
+  if (PURCHASES_PAUSED) {
+    buttons.forEach((button) => setPurchaseState(button, 'unavailable'))
+    document.querySelectorAll('[data-generated-pass-offer]').forEach((offer) => offer.remove())
+    return
+  }
+  const runId = ++entitlementRefreshRun
   buttons.forEach((button) => setPurchaseState(button, 'checking'))
   try {
     const snapshot = await getEntitlementSnapshot()

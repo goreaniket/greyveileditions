@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <link rel="canonical" href="https://greyveileditions.site/library/">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse all 24 Greyveil Editions books across four collections.">
+  <meta name="robots" content="index,follow">
+  <link rel="icon" type="image/jpeg" href="/assets/images/greyveil-green-logo.jpeg">
+  <link rel="stylesheet" href="/assets/css/global-navigation.css">
+  <link rel="stylesheet" href="/assets/css/storefront.css">
+  <title>Library | Greyveil Editions</title>
+</head>
+<body class="gv-storefront-page" data-store-page="library">
+  <a class="gv-skip" href="#main">Skip to content</a>
+  <header class="gv-global-header">
+    <a class="gv-global-brand" href="/" aria-label="Greyveil Editions, home"><img class="gv-global-logo" src="/assets/images/greyveil-green-logo.jpeg" alt="Greyveil Editions" width="1364" height="768"></a>
+    <button class="gv-global-toggle" type="button" aria-expanded="false" aria-controls="gv-primary-navigation" aria-label="Open navigation">Menu</button>
+    <nav class="gv-global-nav" id="gv-primary-navigation" aria-label="Primary navigation"></nav>
+  </header>
+  <main id="main">
+    <section class="store-hero">
+      <p class="store-eyebrow">THE GREYVEIL CATALOGUE · 24 BOOKS</p>
+      <h1>The Greyveil<br><em>library.</em></h1>
+      <p class="store-lede">Explore four collections across the human experience. Select a book for product details, authorized previews and secure purchase options.</p>
+    </section>
+    <section class="store-section" aria-label="All Greyveil books">
+      <form class="store-library-tools" role="search" action="/library/" method="get">
+        <label class="store-eyebrow" for="library-search">SEARCH THE LIBRARY</label><br>
+        <input id="library-search" type="search" name="q" placeholder="Title, collection or subject" data-library-search>
+      </form>
+      <p class="store-status" data-library-count aria-live="polite">Loading all 24 books…</p>
+      <div data-library-books aria-live="polite"><p class="store-loading">Loading the catalogue…</p></div>
+    </section>
+  </main>
+  <footer></footer>
+  <script src="/assets/js/global-navigation.js?v=20261128" defer></script>
+</body>
+</html>

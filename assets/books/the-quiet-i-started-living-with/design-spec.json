@@ -1,4 +1,4 @@
-{
+﻿{
   "bookSlug": "the-quiet-i-started-living-with",
   "title": "The Quiet I Started Living With",
   "collection": "The Human Paradox Collection",
@@ -96,7 +96,6 @@
   },
   "coverSpecification": {
     "sourceAsset": {
-      "originalRepositoryFile": "/projects/human-mind/assets/covers/the quiet i started living with .jpeg",
       "preservedAsset": "/assets/books/the-quiet-i-started-living-with/cover/cover-source.png",
       "format": "JPEG original preserved as PNG reference",
       "pixelDimensions": "1023 x 1537",
@@ -105,7 +104,7 @@
       "containsPublisherBranding": true
     },
     "websiteAsset": {
-      "path": "/assets/books/the-quiet-i-started-living-with/cover/front-cover.webp",
+      "path": "/assets/books/the-quiet-i-started-living-with/cover/front-cover.png",
       "format": "WEBP",
       "pixelDimensions": "1023 x 1537",
       "fileSizeBytes": 100774,
