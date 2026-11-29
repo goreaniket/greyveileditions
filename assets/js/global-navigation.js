@@ -15,12 +15,18 @@
   };
 
   const ensureBrandMetadata = () => {
-    document.querySelectorAll('link[rel="icon"]').forEach((favicon) => favicon.remove());
-    const favicon = document.createElement("link");
-    favicon.rel = "icon";
-    favicon.type = "image/jpeg";
-    favicon.href = logoPath;
-    document.head.append(favicon);
+    const faviconPath = "/assets/images/greyveil-favicon-192.png";
+    const icons = [...document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]')];
+    const current = icons.find((icon) => icon.getAttribute("href") === faviconPath && icon.type === "image/png");
+    icons.filter((icon) => icon !== current).forEach((icon) => icon.remove());
+    if (!current) {
+      const favicon = document.createElement("link");
+      favicon.rel = "icon";
+      favicon.type = "image/png";
+      favicon.setAttribute("sizes", "192x192");
+      favicon.href = faviconPath;
+      document.head.append(favicon);
+    }
 
     const setDefaultMeta = (selector, attribute, key, content) => {
       if (document.querySelector(selector)) return;
