@@ -1,0 +1,42 @@
+name: Greyveil catalog format backfill
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - .github/workflows/catalog-format-backfill.yml
+      - tools/book-generator/backfill_catalog_formats.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: greyveil-catalog-format-backfill
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install worker dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-hin
+          python -m pip install --requirement requirements.txt
+      - name: Generate missing Word and EPUB files
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SHARD: ${{ matrix.shard }}
+        run: python tools/book-generator/backfill_catalog_formats.py --shard "$SHARD"
+
