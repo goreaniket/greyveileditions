@@ -656,7 +656,7 @@ def unit_summary(unit: dict[str, Any]) -> dict[str, Any]:
 
 
 def imported_design(reference_path: Path, metadata: dict[str, str], slug: str, cover_source: Path) -> dict[str, Any]:
-    raw = json.loads(reference_path.read_text(encoding="utf-8"))
+    raw = json.loads(reference_path.read_text(encoding="utf-8-sig"))
     for key in ("bookSlug", "title", "collection", "series", "coverSpecification", "generationContract", "implementationBoundary"):
         raw.pop(key, None)
     raw["bookSlug"] = slug

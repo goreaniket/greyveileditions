@@ -16,6 +16,7 @@ import os
 import re
 import signal
 import shutil
+import subprocess
 import tempfile
 import threading
 import time
@@ -29,6 +30,7 @@ from pathlib import Path
 from typing import Callable, Iterator
 
 from docx import Document
+from pypdf import PdfReader
 
 from generate_book import main as generate_book_main
 from greyveil.importer import detect_metadata, import_docx, normalize_approved_slug, parse_manuscript
@@ -201,15 +203,15 @@ def validate_job_input_paths(job: dict) -> tuple[str, str | None]:
     """Require every input object to be owned by the current job UUID."""
     job_id = canonical_job_id(job.get("id"))
     manuscript_path = job.get("manuscript_path")
-    expected_manuscript = f"jobs/{job_id}/manuscript.docx"
-    if manuscript_path != expected_manuscript:
+    allowed_manuscripts = {f"jobs/{job_id}/manuscript.{ext}" for ext in ("docx", "pdf")}
+    if manuscript_path not in allowed_manuscripts:
         raise RuntimeError("Generation manuscript path is not bound to the current job UUID.")
     cover_path = job.get("cover_path") or None
     if cover_path is not None:
         match = COVER_INPUT_PATTERN.fullmatch(str(cover_path))
         if not match or match.group(1) != job_id:
             raise RuntimeError("Generation cover path is not bound to the current job UUID.")
-    return expected_manuscript, cover_path
+    return manuscript_path, cover_path
 
 
 def job_workspace_path(job_id: object, temp_root: Path | None = None) -> Path:
@@ -426,6 +428,51 @@ def storage_upload(
     )
 
 
+def render_pdf_page(pdf: Path, page: int, destination: Path, dpi: int) -> Path:
+    subprocess.run(
+        ["pdftoppm", "-f", str(page), "-l", str(page), "-r", str(dpi),
+         "-scale-to", "2500", "-singlefile", "-png", str(pdf), str(destination)],
+        check=True, timeout=30, capture_output=True,
+    )
+    return destination.with_suffix(".png")
+
+
+def pdf_to_manuscript(pdf: Path, manuscript: Path, language: str) -> None:
+    reader = PdfReader(pdf)
+    if reader.is_encrypted:
+        raise RuntimeError("Upload a PDF without password protection.")
+    if not 1 <= len(reader.pages) <= 500:
+        raise RuntimeError("PDF manuscripts must contain between 1 and 500 pages.")
+    document = Document()
+    document.core_properties.title = (reader.metadata.title or "") if reader.metadata else ""
+    document.core_properties.author = (reader.metadata.author or "") if reader.metadata else ""
+    ocr_language = "hin+eng" if language.lower().split("-")[0] == "hi" else "eng"
+    readable_pages = 0
+    for number, page in enumerate(reader.pages, 1):
+        content = (page.extract_text() or "").strip()
+        if not content:
+            raster = render_pdf_page(pdf, number, manuscript.parent / "ocr-page", 250)
+            try:
+                result = subprocess.run(
+                    ["tesseract", str(raster), "stdout", "-l", ocr_language],
+                    check=True, timeout=45, capture_output=True, encoding="utf-8",
+                )
+                content = result.stdout.strip()
+            finally:
+                raster.unlink(missing_ok=True)
+        if not content:
+            continue
+        readable_pages += 1
+        document.add_heading(f"Page {number}", level=1)
+        for paragraph in content.splitlines():
+            clean = "".join(char for char in paragraph if ord(char) >= 32 and char not in "\ufffe\uffff").strip()
+            if clean:
+                document.add_paragraph(clean)
+    if not readable_pages:
+        raise RuntimeError("No readable text was found in the PDF, including after OCR.")
+    document.save(manuscript)
+
+
 def detect(job: dict, manuscript: Path) -> None:
     validate_docx_archive(manuscript)
     document = Document(manuscript)
@@ -468,7 +515,10 @@ def run(job: dict) -> None:
     require_live_claim(job)
     with isolated_job_workspace(job_id) as workspace:
         manuscript = workspace.inputs / "manuscript.docx"
-        storage_download("generation-inputs", manuscript_path, manuscript, max_bytes=MAX_MANUSCRIPT_BYTES)
+        original_pdf = workspace.inputs / "manuscript.pdf" if manuscript_path.endswith(".pdf") else None
+        storage_download("generation-inputs", manuscript_path, original_pdf or manuscript, max_bytes=MAX_MANUSCRIPT_BYTES)
+        if original_pdf:
+            pdf_to_manuscript(original_pdf, manuscript, (job.get("metadata") or {}).get("language") or "en")
         validate_docx_archive(manuscript)
         require_live_claim(job)
         cover = None
@@ -476,6 +526,8 @@ def run(job: dict) -> None:
             cover = workspace.inputs / f"cover{Path(cover_path).suffix.lower()}"
             storage_download("generation-inputs", cover_path, cover, max_bytes=MAX_COVER_BYTES)
             require_live_claim(job)
+        if original_pdf and not cover:
+            cover = render_pdf_page(original_pdf, 1, workspace.inputs / "pdf-cover", 150)
         if not (job.get("metadata") or {}).get("title"):
             advance(job, "IMPORTING")
             detect(job, manuscript)
@@ -548,6 +600,9 @@ def run(job: dict) -> None:
                 raise RuntimeError("Candidate book record could not be created.")
             job["book_id"] = created[0]["id"]
             patch_job(job, book_id=job["book_id"])
+        if original_pdf:
+            files["pdf"] = workspace.candidates / f"{slug}.pdf"
+            shutil.copyfile(original_pdf, files["pdf"])
         archive = source_archive(workspace.repository, workspace.candidates, slug)
         require_live_claim(job)
         front_cover = cover_file(workspace.repository, slug)

@@ -9,6 +9,7 @@ let timer = 0
 const activeDispatches = new Set()
 const failedDispatches = new Set()
 let state = { profile: null, jobs: [], books: [], series: [], collections: [], passes: [], catalogErrors: [], selectedJob: null }
+let jobsLimit = 12
 let jobsRequest = 0
 let jobsLoading = false
 let jobsHost = null
@@ -95,7 +96,7 @@ const loadCatalog = async () => {
 
 const loadInitial = async () => {
   const [jobs] = await Promise.all([
-    supabase.from('book_generation_jobs').select('*').order('created_at', { ascending: false }).limit(12),
+    supabase.from('book_generation_jobs').select('*').order('created_at', { ascending: false }).limit(jobsLimit),
     loadCatalog(),
   ])
   if (jobs.error) throw jobs.error
@@ -108,7 +109,7 @@ const refreshJobs = async () => {
   jobsLoading = true
   const request = ++jobsRequest
   try {
-    const { data, error } = await supabase.from('book_generation_jobs').select('*').order('created_at', { ascending: false }).limit(12)
+    const { data, error } = await supabase.from('book_generation_jobs').select('*').order('created_at', { ascending: false }).limit(jobsLimit)
     if (error) throw error
     if (request !== jobsRequest) return
     state.jobs = data || []
@@ -168,7 +169,7 @@ const dispatchGenerationWorker = async (jobId) => {
 const uploadInput = async (jobId, name, file) => {
   if (!file) return ''
   const path = `jobs/${jobId}/${name}`
-  const { error } = await supabase.storage.from(INPUT_BUCKET).upload(path, file, { upsert: true, contentType: file.type || 'application/octet-stream' })
+  const { error } = await supabase.storage.from(INPUT_BUCKET).upload(path, file, { upsert: true, contentType: name.endsWith('.pdf') ? 'application/pdf' : name.endsWith('.docx') ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : file.type || 'application/octet-stream' })
   if (error) throw error
   return path
 }
@@ -226,27 +227,42 @@ const renderCreator = () => {
   card.append(el('p', 'admin-eyebrow', 'New or replacement manuscript'), el('h3', '', 'Add New Book'))
   const existing = select('existing_book', 'Existing Book (optional)', state.books, '', 'New book', 'books')
   const grid = el('div', 'admin-access-grid')
-  grid.append(existing, field('manuscript', 'Manuscript (.docx)', 'file', '', true), field('cover', 'Cover image', 'file'), field('title', 'Title', 'text', '', true), field('subtitle', 'Subtitle'), field('author', 'Author'), field('language', 'Language', 'text', 'en'), field('publisher', 'Publisher', 'text', 'Greyveil Editions'), field('slug', 'Slug', 'text', '', true), field('description', 'Description', 'textarea'), select('design', 'Design', [{ id: 'the-last-shift', title: 'Configured reference design' }], 'the-last-shift'), select('series', 'Series', state.series, '', 'Select', 'series'), select('collection', 'Collection', state.collections, '', 'Select', 'collections'), field('book_number', 'Book number', 'number'), select('visibility', 'Commerce status', [{ id: 'public', title: 'Public' }, { id: 'paid', title: 'Paid' }], 'paid'), field('price', 'Book price (₹)', 'number', ''))
-  grid.querySelector('[name=manuscript]').accept = '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  grid.append(existing, field('manuscript', 'Manuscript (.pdf or .docx)', 'file', '', true), field('cover', 'Cover image', 'file'), field('title', 'Title', 'text', '', true), field('subtitle', 'Subtitle'), field('author', 'Author'), field('language', 'Language', 'text', 'en'), field('publisher', 'Publisher', 'text', 'Greyveil Editions'), field('slug', 'Slug', 'text', '', true), field('description', 'Description', 'textarea'), select('design', 'Design', [{ id: 'the-last-shift', title: 'Configured reference design' }], 'the-last-shift'), select('series', 'Series', state.series, '', 'Select', 'series'), select('collection', 'Collection', state.collections, '', 'Select', 'collections'), field('book_number', 'Book number', 'number'), select('visibility', 'Commerce status', [{ id: 'public', title: 'Public' }, { id: 'paid', title: 'Paid' }], 'paid'), field('price', 'Book price (₹)', 'number', ''))
+  grid.querySelector('[name=manuscript]').accept = '.pdf,application/pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
   grid.querySelector('[name=cover]').accept = 'image/png,image/jpeg,image/webp'
   card.append(grid)
-  const actions = el('div', 'admin-form-actions'); const detect = el('button', 'admin-action', 'Detect Structure'); detect.type = 'button'; const submit = el('button', 'admin-action admin-action--primary', 'Queue Generation'); submit.type = 'submit'; const status = el('p', 'admin-form-status'); status.setAttribute('role', 'status'); actions.append(detect, submit, status); card.append(actions)
+  const actions = el('div', 'admin-form-actions'); const detect = el('button', 'admin-action', 'Detect Structure'); detect.type = 'button'; const submit = el('button', 'admin-action admin-action--primary', 'Upload & Generate'); submit.type = 'submit'; const status = el('p', 'admin-form-status'); status.setAttribute('role', 'status'); actions.append(detect, submit, status); card.append(actions)
   detect.addEventListener('click', async () => {
     const manuscript = card.elements.manuscript.files?.[0]; const cover = card.elements.cover.files?.[0]
-    if (!manuscript || !/\.docx$/i.test(manuscript.name)) return setStatus(status, 'Choose a DOCX manuscript before detection.', 'error')
-    detect.disabled = true; try { const job = await createJob(card.elements.existing_book.value || null); const manuscriptPath = await uploadInput(job.id, 'manuscript.docx', manuscript); const coverPath = cover ? await uploadInput(job.id, `cover.${cover.name.split('.').pop().toLowerCase()}`, cover) : ''; const { error } = await supabase.rpc('greyveil_admin_request_generation_detection', { target_job_id: job.id, target_manuscript_path: manuscriptPath, target_cover_path: coverPath || null }); if (error) throw error; card.dataset.jobId = job.id; await dispatchGenerationWorker(job.id); setStatus(status, 'Detection queued and worker dispatch requested. Review the detected metadata when it completes.', 'success'); await refreshJobs() } catch (error) { setStatus(status, error.message || 'Detection could not be queued.', 'error'); await refreshJobs().catch(() => {}) } finally { detect.disabled = false }
+    if (!manuscript || !/\.(pdf|docx)$/i.test(manuscript.name)) return setStatus(status, 'Choose a PDF or DOCX manuscript before detection.', 'error')
+    if (submit.disabled) return
+    detect.disabled = true; submit.disabled = true; try { const job = await createJob(card.elements.existing_book.value || null); const manuscriptPath = await uploadInput(job.id, /\.pdf$/i.test(manuscript.name) ? 'manuscript.pdf' : 'manuscript.docx', manuscript); const coverPath = cover ? await uploadInput(job.id, `cover.${cover.name.split('.').pop().toLowerCase()}`, cover) : ''; const { error } = await supabase.rpc('greyveil_admin_request_generation_detection', { target_job_id: job.id, target_manuscript_path: manuscriptPath, target_cover_path: coverPath || null }); if (error) throw error; card.dataset.jobId = job.id; await dispatchGenerationWorker(job.id); setStatus(status, 'Detection queued and worker dispatch requested. Review the detected metadata when it completes.', 'success'); await refreshJobs() } catch (error) { setStatus(status, error.message || 'Detection could not be queued.', 'error'); await refreshJobs().catch(() => {}) } finally { detect.disabled = false; submit.disabled = false }
   })
   card.addEventListener('submit', async (event) => {
-    event.preventDefault(); if (!card.reportValidity()) return
+    event.preventDefault(); if (submit.disabled || !card.reportValidity()) return
     const manuscript = card.elements.manuscript.files?.[0]; const cover = card.elements.cover.files?.[0]
-    if (!manuscript || !/\.docx$/i.test(manuscript.name)) return setStatus(status, 'A DOCX manuscript is required.', 'error')
-    submit.disabled = true; setStatus(status, 'Uploading private inputs…', 'info')
+    if (!manuscript || !/\.(pdf|docx)$/i.test(manuscript.name)) return setStatus(status, 'A PDF or DOCX manuscript is required.', 'error')
+    if (/\.pdf$/i.test(manuscript.name) && !card.elements.author.value.trim()) {
+      card.elements.author.focus()
+      return setStatus(status, 'Enter the author name for this book.', 'error')
+    }
+    if (card.elements.visibility.value === 'paid' && !paise(card.elements.price.value)) {
+      card.elements.price.focus()
+      return setStatus(status, 'Enter a valid price for a paid book.', 'error')
+    }
+    submit.disabled = true; detect.disabled = true
+    setStatus(status, 'Uploading private inputs…', 'info')
     try {
       const job = card.dataset.jobId ? { id: card.dataset.jobId } : await createJob(card.elements.existing_book.value || null); card.dataset.jobId = job.id
-      const manuscriptPath = await uploadInput(job.id, 'manuscript.docx', manuscript)
+      const manuscriptPath = await uploadInput(job.id, /\.pdf$/i.test(manuscript.name) ? 'manuscript.pdf' : 'manuscript.docx', manuscript)
       const coverPath = cover ? await uploadInput(job.id, `cover.${cover.name.split('.').pop().toLowerCase()}`, cover) : ''
-      await queue(job.id, card, manuscriptPath, coverPath); card.dataset.dirty = 'false'; setStatus(status, 'Queued and worker dispatch requested. The candidate will be generated and validated privately.', 'success'); await refreshJobs()
-    } catch (error) { setStatus(status, error.message || 'The job could not be queued.', 'error'); await refreshJobs().catch(() => {}) } finally { submit.disabled = false }
+      await queue(job.id, card, manuscriptPath, coverPath)
+      delete card.dataset.jobId
+      card.reset()
+      card.dataset.dirty = 'false'
+      setStatus(status, 'Upload saved. Word and EPUB downloads will appear beside this book when ready.', 'success')
+      await refreshJobs()
+    } catch (error) { setStatus(status, error.message || 'The job could not be queued.', 'error'); if (error.message === DISPATCH_FAILURE_MESSAGE) delete card.dataset.jobId; await refreshJobs().catch(() => {}) } finally { submit.disabled = false; detect.disabled = false }
   })
   return card
 }
@@ -264,12 +280,54 @@ const renderJobs = () => {
     const qa = job.qa || {}; const qaLine = el('p', 'founder-job__qa', `Source ${qa.source ? '✓' : '—'} · PDF ${qa.pdf ? '✓' : '—'} · EPUB ${qa.epub ? '✓' : '—'} · DOCX ${qa.docx ? '✓' : '—'} · Metadata ${qa.metadata ? '✓' : '—'}`); row.append(qaLine)
     if (job.status === 'AWAITING_REVIEW') row.append(el('small', '', `Detected: ${text(job.metadata?.title, 'title missing')} · ${text(job.metadata?.author, 'author missing')} · ${text(job.metadata?.language, 'language unspecified')}`))
     const actions = el('div', 'admin-form-actions')
+    const downloadStatus = el('p', 'admin-form-status')
+    downloadStatus.setAttribute('role', 'status')
+    for (const [kind, label] of [['pdf', 'PDF'], ['docx', 'Word'], ['epub', 'EPUB']]) {
+      const artifact = job.candidate?.[kind]
+      const originalPdf = kind === 'pdf' && job.manuscript_path === 'jobs/' + job.id + '/manuscript.pdf'
+      const path = artifact?.path || (originalPdf ? job.manuscript_path : '')
+      const button = el('button', 'admin-action', 'Download ' + label)
+      button.type = 'button'
+      button.disabled = !path
+      button.addEventListener('click', async () => {
+        button.disabled = true
+        try {
+          const bucket = artifact?.path ? 'generation-candidates' : INPUT_BUCKET
+          const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 60, {
+            download: artifact?.file_name || (job.metadata?.slug || 'manuscript') + '.' + kind,
+          })
+          if (error || !data?.signedUrl) throw error || new Error('Download link is missing.')
+          const link = document.createElement('a')
+          link.href = data.signedUrl
+          document.body.append(link)
+          link.click()
+          link.remove()
+          setStatus(downloadStatus)
+        } catch (error) {
+          setStatus(downloadStatus, error.message || 'Download could not be started.', 'error')
+        } finally {
+          button.disabled = false
+        }
+      })
+      actions.append(button)
+    }
     if (job.status === 'READY_TO_PUBLISH' && qa.ok === true) { const button = el('button', 'admin-action admin-action--primary', 'Request Publish'); button.type = 'button'; bindJobAction(button, job, 'publish'); actions.append(button) }
     if (['FAILED', 'CANCELLED'].includes(job.status)) { const button = el('button', 'admin-action', 'Regenerate'); button.type = 'button'; bindJobAction(button, job, 'retry'); actions.append(button) }
     if (['QUEUED', 'PUBLISH_REQUESTED'].includes(job.status) && failedDispatches.has(String(job.id).toLowerCase())) { const button = el('button', 'admin-action', 'Retry Worker Dispatch'); button.type = 'button'; bindJobAction(button, job, 'dispatch'); actions.append(button) }
     if (['DRAFT', 'QUEUED', 'AWAITING_REVIEW', 'FAILED'].includes(job.status)) { const button = el('button', 'admin-action', 'Cancel'); button.type = 'button'; button.addEventListener('click', () => jobAction(job, 'cancel').catch((error) => alert(error.message))); actions.append(button) }
-    row.append(actions); card.append(row)
-  }); return card
+    row.append(actions, downloadStatus); card.append(row)
+  })
+  if (state.jobs.length >= jobsLimit) {
+    const more = el('button', 'admin-action', 'Show older jobs')
+    more.type = 'button'
+    more.addEventListener('click', () => {
+      if (jobsLoading) return
+      jobsLimit += 12
+      refreshJobs().catch((error) => { jobsLimit -= 12; alert(error.message) })
+    })
+    card.append(more)
+  }
+  return card
 }
 
 const renderJobsPanel = () => { if (jobsHost) jobsHost.replaceChildren(renderJobs()) }
@@ -342,4 +400,10 @@ const start = async () => {
     if (!document.hidden && document.querySelector('[data-admin-panel="publishing"]')?.classList.contains('is-active')) refreshJobs().catch(() => {})
   }, POLL_MS)
 }
-start().catch(() => {})
+start().catch((error) => {
+  if (!host) return
+  const status = el('p', 'admin-form-status')
+  status.setAttribute('role', 'alert')
+  setStatus(status, error.message || 'Publishing could not load.', 'error')
+  host.replaceChildren(status)
+})
