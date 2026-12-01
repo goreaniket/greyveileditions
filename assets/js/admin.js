@@ -3717,6 +3717,15 @@ const filteredBooksForAdmin = (lookups = buildHierarchyLookups()) => {
   }))
 }
 
+const adminBookSeriesOrder = (group) => {
+  const label = group.seriesLabel.trim().toLowerCase()
+  if (label === 'the human mind') return 0
+  if (label === 'the human paradox') return 1
+  if (label === 'the human fiction') return 2
+  if (getText(group.collection?.title).trim().toLowerCase() === 'the human experience') return 3
+  return 4
+}
+
 const groupedBooksBySeries = (books, lookups = buildHierarchyLookups()) => {
   const groupsByKey = new Map()
 
@@ -3739,7 +3748,8 @@ const groupedBooksBySeries = (books, lookups = buildHierarchyLookups()) => {
   })
 
   return Array.from(groupsByKey.values()).sort((a, b) => {
-    return getText(a.collection?.title, '').localeCompare(getText(b.collection?.title, ''))
+    return adminBookSeriesOrder(a) - adminBookSeriesOrder(b)
+      || getText(a.collection?.title, '').localeCompare(getText(b.collection?.title, ''))
       || toSortOrder(a.volume?.sort_order) - toSortOrder(b.volume?.sort_order)
       || getText(a.volume?.title, '').localeCompare(getText(b.volume?.title, ''))
       || toSortOrder(a.series?.sort_order) - toSortOrder(b.series?.sort_order)
