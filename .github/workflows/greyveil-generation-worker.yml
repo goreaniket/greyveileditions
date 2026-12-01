@@ -39,8 +39,8 @@ jobs:
       - name: Validate job UUID and process it
         env:
           JOB_ID: ${{ inputs.job_id }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_URL: https://fanixwnyglkvkgsxxrtn.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.GREYVEIL_PRODUCTION_SERVICE_ROLE_KEY }}
         shell: bash
         run: |
           set -euo pipefail

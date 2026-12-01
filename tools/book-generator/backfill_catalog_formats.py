@@ -89,6 +89,8 @@ def main():
     args = parser.parse_args()
     catalog = source_metadata()
     pdfs = request(FILES + "?file_type=eq.pdf&select=book_id,storage_path&order=book_id")
+    if len(pdfs) < 24:
+        raise RuntimeError(f'Expected at least 24 Greyveil PDFs; found {len(pdfs)}. No files were written.')
     files = request(FILES + "?file_type=in.(docx,epub)&select=book_id,file_type")
     existing = {(row["book_id"], row["file_type"]) for row in files}
     failures = []
