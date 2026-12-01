@@ -230,7 +230,7 @@ body.book-detail main .book-hero [data-book-hero-copy] {
 }
 
 body.book-detail main .book-hero [data-book-hero-copy] h1 {
-  font-size: clamp(2.5rem, 5.4vw, 5.25rem);
+  font-size: clamp(2.5rem, 5.4vw, 5.25rem) !important;
   line-height: 1.02;
   max-width: 19ch;
   overflow-wrap: break-word;
@@ -284,7 +284,7 @@ body.book-detail main .store-product-actions [hidden] {
   }
 
   body.book-detail main .book-hero [data-book-hero-copy] h1 {
-    font-size: clamp(2.35rem, 8.8vw, 3.35rem);
+    font-size: clamp(2.125rem, 8.8vw, 3.35rem) !important;
   }
 
   body.book-detail main [data-book-navigation] .button {
