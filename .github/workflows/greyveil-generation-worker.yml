@@ -1,6 +1,8 @@
 name: Greyveil generation worker
 
 on:
+  schedule:
+    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       job_id:
@@ -12,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: greyveil-generation-${{ inputs.job_id }}
+  group: greyveil-generation-${{ inputs.job_id || 'queue' }}
   cancel-in-progress: false
 
 jobs:
@@ -42,6 +44,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            python tools/book-generator/run_generation_worker.py --once
+            exit 0
+          fi
           if [[ ! "$JOB_ID" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
             echo "job_id must be a canonical lowercase UUID." >&2
             exit 2

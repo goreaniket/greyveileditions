@@ -4,7 +4,7 @@ const host = document.querySelector('[data-founder-publishing]')
 const ADMIN_ROLES = new Set(['admin', 'super_admin'])
 const INPUT_BUCKET = 'generation-inputs'
 const POLL_MS = 8000
-const DISPATCH_FAILURE_MESSAGE = 'The job state was preserved, but automatic GitHub worker dispatch failed. Check the job list and retry dispatch if it is still queued.'
+const DISPATCH_FAILURE_MESSAGE = 'The job state was preserved, but automatic GitHub worker dispatch failed. The scheduled worker will pick it up.'
 let timer = 0
 const activeDispatches = new Set()
 const failedDispatches = new Set()
@@ -160,6 +160,8 @@ const dispatchGenerationWorker = async (jobId) => {
     if (error || data?.success !== true) throw new Error(DISPATCH_FAILURE_MESSAGE)
     failedDispatches.delete(id)
   } catch (_error) {
+    const status = _error?.context?.status
+    if (status === 404) return
     failedDispatches.add(id)
     throw new Error(DISPATCH_FAILURE_MESSAGE)
   } finally {
@@ -260,7 +262,7 @@ const renderCreator = () => {
       delete card.dataset.jobId
       card.reset()
       card.dataset.dirty = 'false'
-      setStatus(status, 'Upload saved. Word and EPUB downloads will appear beside this book when ready.', 'success')
+      setStatus(status, 'Upload saved. The background worker will add Word and EPUB beside this book when ready.', 'success')
       await refreshJobs()
     } catch (error) { setStatus(status, error.message || 'The job could not be queued.', 'error'); if (error.message === DISPATCH_FAILURE_MESSAGE) delete card.dataset.jobId; await refreshJobs().catch(() => {}) } finally { submit.disabled = false; detect.disabled = false }
   })
