@@ -291,3 +291,12 @@ body.book-detail main .store-product-actions [hidden] {
     flex: 1 1 8rem;
   }
 }
+
+@media (max-width: 23rem) {
+  body.book-detail > :is(.gv-global-header, .gv-site-footer) {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
