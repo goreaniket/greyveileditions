@@ -317,7 +317,7 @@ const collectContentSurfaceRecords = () => {
   });
 
   document.querySelectorAll("a[href]").forEach((link) => {
-    if (link.closest(".project-card, .book-card")) return;
+    if (link.closest(".project-card, .book-card, [data-book-navigation]")) return;
     const target = targetFromLink(link);
     if (!hasContentTarget(target)) return;
     addRecord(link, target);

@@ -3,10 +3,10 @@ import { formatCurrency } from "./commerce.js";
 
 const CART_KEY = "greyveil-cart";
 const SERIES_ORDER = [
-  "The Human Experience",
   "The Human Mind",
-  "The Human Fiction",
   "The Human Paradox",
+  "The Human Fiction",
+  "The Human Experience",
 ];
 const SERIES_PATHS = {
   "The Human Experience": "human-experience",
@@ -304,6 +304,31 @@ const renderCart = async () => {
   }
 };
 
+const seriesPageFor = (book) => {
+  const collection = SERIES_PATHS[book.series];
+  if (collection !== "human-experience") return `/projects/${collection}/`;
+  const number = Number(book.series_book_number);
+  const series = number <= 4 ? "inner-experience" : number <= 7 ? "lived-experience" : "expanded-experience";
+  return `/projects/${collection}/${series}/`;
+};
+
+const renderBookNavigation = (content, product, catalogue) => {
+  if (content.querySelector("[data-book-navigation]")) return;
+  const seriesPath = seriesPageFor(product);
+  const books = catalogue.filter((book) => seriesPageFor(book) === seriesPath);
+  const index = books.indexOf(product);
+  const nav = element("nav", "button-row");
+  nav.dataset.bookNavigation = "";
+  nav.setAttribute("aria-label", "Book navigation");
+  nav.append(link(`/read-pdf/?book=${encodeURIComponent(slugFor(product))}`, "button primary", "Read PDF"));
+  nav.append(link(seriesPath, "button ghost", "Back to Series"));
+  if (books[index - 1]) nav.append(link(detailPathFor(books[index - 1]), "button ghost", "Previous Book"));
+  if (books[index + 1]) nav.append(link(detailPathFor(books[index + 1]), "button ghost", "Next Book"));
+  content.querySelector("h1")?.after(nav);
+  const journey = content.querySelector(".book-position-grid");
+  if (journey) journey.after(nav.cloneNode(true));
+};
+
 const renderProductActions = async () => {
   if (!/^\/projects\/[^/]+\/books\/[^/]+(?:\.html|\/)$/.test(location.pathname)) return;
   let catalogue;
@@ -313,10 +338,13 @@ const renderProductActions = async () => {
     console.error("Product details could not be matched to the Greyveil catalogue.", error);
     return;
   }
-  const product = catalogue.find((book) => detailPathFor(book) === location.pathname);
+  const product = catalogue.find((book) => detailPathFor(book) === location.pathname ||
+    `/projects/${SERIES_PATHS[book.series]}/books/${slugFor(book)}/` === location.pathname);
   if (!product) return;
   const content = document.querySelector("main");
-  if (!content || content.querySelector("[data-product-commerce]")) return;
+  if (!content) return;
+  renderBookNavigation(content, product, catalogue);
+  if (content.querySelector("[data-product-commerce]")) return;
   const actions = element("section", "store-product-actions");
   actions.dataset.productCommerce = "";
   actions.setAttribute("aria-label", "Purchase this book");
