@@ -293,6 +293,10 @@ body.book-detail main .store-product-actions [hidden] {
 }
 
 @media (max-width: 23rem) {
+  body.book-detail {
+    min-width: 0;
+  }
+
   body.book-detail > :is(.gv-global-header, .gv-site-footer) {
     box-sizing: border-box;
     width: 100%;
