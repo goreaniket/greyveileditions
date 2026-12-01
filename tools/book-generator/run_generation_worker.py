@@ -441,8 +441,9 @@ def pdf_to_manuscript(pdf: Path, manuscript: Path, language: str) -> None:
     reader = PdfReader(pdf)
     if reader.is_encrypted:
         raise RuntimeError("Upload a PDF without password protection.")
-    if not 1 <= len(reader.pages) <= 500:
-        raise RuntimeError("PDF manuscripts must contain between 1 and 500 pages.")
+    page_count = len(reader.pages)
+    if not 1 <= page_count <= 1500:
+        raise RuntimeError(f"PDF has {page_count} pages. Manuscripts must contain between 1 and 1500 pages.")
     document = Document()
     document.core_properties.title = (reader.metadata.title or "") if reader.metadata else ""
     document.core_properties.author = (reader.metadata.author or "") if reader.metadata else ""
