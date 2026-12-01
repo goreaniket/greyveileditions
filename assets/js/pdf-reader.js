@@ -29,12 +29,15 @@ const readPdf = async () => {
     status.textContent = "This PDF is unavailable from your current account.";
     return;
   }
-  showLink(data.signedUrl, "Open PDF in a new tab");
+  const mobile = matchMedia("(max-width: 44rem), (pointer: coarse)").matches;
+  showLink(data.signedUrl, mobile ? "Open PDF" : "Open PDF in a new tab");
   open.target = "_blank";
   open.rel = "noopener noreferrer";
-  frame.src = data.signedUrl;
-  frame.hidden = false;
-  status.textContent = "";
+  if (!mobile) {
+    frame.src = data.signedUrl;
+    frame.hidden = false;
+  }
+  status.textContent = mobile ? "Open this book in your phone’s PDF viewer." : "";
 };
 
 readPdf().catch(() => {

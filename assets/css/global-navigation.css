@@ -204,3 +204,90 @@ html[data-theme="dark"] body:not(.reader-book) :is(.button.primary,.store-button
  .gv-global-brand,.wordmark,.gv-brand{width:120px!important;flex-basis:120px!important;height:auto!important}
  .gv-site-footer{padding:22px 18px}
 }
+
+/* Book detail layouts share one grid across the catalogue. */
+body.book-detail main .book-hero[data-responsive-book-hero] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "copy";
+  align-items: start;
+  min-height: 0;
+  gap: clamp(1.25rem, 4vw, 4rem);
+  padding-block: clamp(1.5rem, 4vw, 4rem);
+}
+
+body.book-detail main .book-hero[data-responsive-book-hero]:has(.store-detail-cover) {
+  grid-template-columns: minmax(10rem, 19rem) minmax(0, 1fr);
+  grid-template-areas: "cover copy";
+}
+
+body.book-detail main .book-hero[data-responsive-book-hero] > :not(.store-detail-cover):not([data-book-hero-copy]) {
+  display: none;
+}
+
+body.book-detail main .book-hero [data-book-hero-copy] {
+  grid-area: copy;
+  min-width: 0;
+}
+
+body.book-detail main .book-hero [data-book-hero-copy] h1 {
+  font-size: clamp(2.5rem, 5.4vw, 5.25rem);
+  line-height: 1.02;
+  max-width: 19ch;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+body.book-detail main .book-hero .store-detail-cover {
+  grid-area: cover;
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+body.book-detail main [data-book-navigation],
+body.book-detail main .store-product-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .625rem;
+  align-items: center;
+}
+
+body.book-detail main [data-book-navigation] {
+  margin-block: 1rem;
+}
+
+body.book-detail main [data-book-navigation] .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-align: center;
+}
+
+body.book-detail main .store-product-actions {
+  margin-top: 1.25rem;
+}
+
+body.book-detail main .store-product-actions [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 44rem) {
+  body.book-detail main .book-hero[data-responsive-book-hero]:has(.store-detail-cover) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "cover";
+  }
+
+  body.book-detail main .book-hero .store-detail-cover {
+    width: min(55vw, 13rem);
+    justify-self: center;
+  }
+
+  body.book-detail main .book-hero [data-book-hero-copy] h1 {
+    font-size: clamp(2.35rem, 8.8vw, 3.35rem);
+  }
+
+  body.book-detail main [data-book-navigation] .button {
+    flex: 1 1 8rem;
+  }
+}

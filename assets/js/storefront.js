@@ -343,6 +343,21 @@ const renderProductActions = async () => {
   if (!product) return;
   const content = document.querySelector("main");
   if (!content) return;
+  const hero = content.querySelector(".book-hero");
+  const copy = hero?.querySelector("h1")?.parentElement;
+  if (hero && copy && copy.parentElement === hero) {
+    hero.dataset.responsiveBookHero = "";
+    copy.dataset.bookHeroCopy = "";
+    if (!hero.querySelector(".store-detail-cover")) {
+      const cover = element("img", "store-detail-cover");
+      cover.src = coverPathFor(product);
+      cover.alt = `${product.title} cover`;
+      cover.width = 320;
+      cover.height = 480;
+      cover.addEventListener("error", () => cover.remove(), { once: true });
+      hero.prepend(cover);
+    }
+  }
   renderBookNavigation(content, product, catalogue);
   if (content.querySelector("[data-product-commerce]")) return;
   const actions = element("section", "store-product-actions");
@@ -360,8 +375,7 @@ const renderProductActions = async () => {
   status.dataset.productPurchaseStatus = "";
   status.setAttribute("role", "status");
   actions.append(price, buy, add, status);
-  const insertionPoint = content.querySelector(".book-hero .button-row, .project-hero .button-row, .book-hero, .project-hero");
-  if (insertionPoint) insertionPoint.append(actions);
+  if (copy) copy.append(actions);
   else content.prepend(actions);
 
   add.addEventListener("click", () => {
@@ -384,11 +398,14 @@ const renderProductActions = async () => {
     price.dataset.status = "success";
   } catch (error) {
     console.error(`Price for "${product.title}" could not be verified.`, error);
-    price.textContent = "Price unavailable";
+    price.hidden = true;
     price.dataset.status = "error";
+    buy.hidden = true;
+    add.hidden = true;
     buy.disabled = true;
+    add.disabled = true;
     buy.title = "Checkout is unavailable until Greyveil confirms this book's price.";
-    status.textContent = "Price and purchase availability must be confirmed by Greyveil's secure catalogue.";
+    status.textContent = "Purchases are currently unavailable for this book.";
     status.dataset.status = "error";
   }
   await purchaseControlsReady;

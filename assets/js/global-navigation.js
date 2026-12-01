@@ -289,7 +289,7 @@
     });
   });
   if (!/^\/admin(?:\/|$)/.test(window.location.pathname)) {
-    import("/assets/js/storefront.js?v=20261201-reader").catch((error) => {
+    import("/assets/js/storefront.js?v=20261201-mobile").catch((error) => {
       console.error("Greyveil storefront could not be initialized.", error);
     });
   }
