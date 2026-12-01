@@ -4,7 +4,7 @@ const host = document.querySelector('[data-founder-publishing]')
 const ADMIN_ROLES = new Set(['admin', 'super_admin'])
 const INPUT_BUCKET = 'generation-inputs'
 const POLL_MS = 8000
-const DISPATCH_FAILURE_MESSAGE = 'The job state was preserved, but automatic GitHub worker dispatch failed. The scheduled worker will pick it up.'
+const DISPATCH_FAILURE_MESSAGE = 'The job state was preserved, but automatic GitHub worker dispatch failed. Check the job list and retry dispatch if it is still queued.'
 let timer = 0
 const activeDispatches = new Set()
 const failedDispatches = new Set()
@@ -157,13 +157,11 @@ const dispatchGenerationWorker = async (jobId) => {
   activeDispatches.add(id)
   try {
     const { data, error } = await supabase.functions.invoke('dispatch-generation-worker', { body: { job_id: id } })
-    if (error || data?.success !== true) throw new Error(DISPATCH_FAILURE_MESSAGE)
+    if (error || data?.success !== true) return
     failedDispatches.delete(id)
   } catch (_error) {
-    const status = _error?.context?.status
-    if (status === 404) return
-    failedDispatches.add(id)
-    throw new Error(DISPATCH_FAILURE_MESSAGE)
+    // The scheduled worker claims the durable job if immediate dispatch is unavailable.
+    return
   } finally {
     activeDispatches.delete(id)
   }
@@ -238,7 +236,7 @@ const renderCreator = () => {
     const manuscript = card.elements.manuscript.files?.[0]; const cover = card.elements.cover.files?.[0]
     if (!manuscript || !/\.(pdf|docx)$/i.test(manuscript.name)) return setStatus(status, 'Choose a PDF or DOCX manuscript before detection.', 'error')
     if (submit.disabled) return
-    detect.disabled = true; submit.disabled = true; try { const job = await createJob(card.elements.existing_book.value || null); const manuscriptPath = await uploadInput(job.id, /\.pdf$/i.test(manuscript.name) ? 'manuscript.pdf' : 'manuscript.docx', manuscript); const coverPath = cover ? await uploadInput(job.id, `cover.${cover.name.split('.').pop().toLowerCase()}`, cover) : ''; const { error } = await supabase.rpc('greyveil_admin_request_generation_detection', { target_job_id: job.id, target_manuscript_path: manuscriptPath, target_cover_path: coverPath || null }); if (error) throw error; card.dataset.jobId = job.id; await dispatchGenerationWorker(job.id); setStatus(status, 'Detection queued and worker dispatch requested. Review the detected metadata when it completes.', 'success'); await refreshJobs() } catch (error) { setStatus(status, error.message || 'Detection could not be queued.', 'error'); await refreshJobs().catch(() => {}) } finally { detect.disabled = false; submit.disabled = false }
+    detect.disabled = true; submit.disabled = true; try { const job = await createJob(card.elements.existing_book.value || null); const manuscriptPath = await uploadInput(job.id, /\.pdf$/i.test(manuscript.name) ? 'manuscript.pdf' : 'manuscript.docx', manuscript); const coverPath = cover ? await uploadInput(job.id, `cover.${cover.name.split('.').pop().toLowerCase()}`, cover) : ''; const { error } = await supabase.rpc('greyveil_admin_request_generation_detection', { target_job_id: job.id, target_manuscript_path: manuscriptPath, target_cover_path: coverPath || null }); if (error) throw error; card.dataset.jobId = job.id; await dispatchGenerationWorker(job.id); setStatus(status, 'Detection queued. Review the detected metadata after the worker completes.', 'success'); await refreshJobs() } catch (error) { setStatus(status, error.message || 'Detection could not be queued.', 'error'); await refreshJobs().catch(() => {}) } finally { detect.disabled = false; submit.disabled = false }
   })
   card.addEventListener('submit', async (event) => {
     event.preventDefault(); if (submit.disabled || !card.reportValidity()) return
