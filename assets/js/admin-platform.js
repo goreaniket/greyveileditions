@@ -58,7 +58,8 @@ const state = {
 
 const isSuperAdmin = () => state.profile?.role === 'super_admin'
 
-const accessSummary = (summary = {}) => {
+const accessSummary = (summary) => {
+  if (!summary) return 'Access details unavailable'
   const parts = [
     summary.collections ? `${summary.collections} collection` : '',
     summary.series ? `${summary.series} series` : '',
@@ -74,6 +75,7 @@ const renderUsers = () => {
   clear(table)
   const query = getText(bySelector('[data-user-search]')?.value).toLowerCase()
   const roleFilter = getText(bySelector('[data-user-role]')?.value)
+  const headings = Array.from(table.closest('table').querySelectorAll('thead th'))
   const users = state.users.filter((profile) => {
     const haystack = `${profile.display_name || ''} ${profile.email || ''}`.toLowerCase()
     return (!query || haystack.includes(query)) && (!roleFilter || (profile.role === 'customer' ? 'reader' : profile.role) === roleFilter)
@@ -113,6 +115,7 @@ const renderUsers = () => {
       select.addEventListener('change', () => {
         status.textContent = ''
         save.disabled = select.value === savedRole()
+        row.toggleAttribute('data-role-editing', !save.disabled)
       })
       save.addEventListener('click', async () => {
         const requestedRole = select.value
@@ -136,6 +139,7 @@ const renderUsers = () => {
         } finally {
           select.disabled = false
           save.disabled = select.value === savedRole()
+          row.toggleAttribute('data-role-editing', !save.disabled)
         }
       })
       controlCell.append(select, save, status)
@@ -143,16 +147,46 @@ const renderUsers = () => {
       controlCell.textContent = profile.id === state.user.id ? 'Current account' : profile.role === 'super_admin' ? 'Super Admin account' : 'Super Admin only'
     }
     row.append(controlCell)
+    Array.from(row.cells).forEach((cell, index) => { cell.dataset.label = headings[index]?.textContent.trim() || '' })
     table.append(row)
   })
   const empty = bySelector('[data-users-empty]')
   if (empty) empty.hidden = Boolean(users.length)
 }
 
-const loadUsers = async () => {
-  const payload = await adminApiGet('/api/admin-users')
-  state.users = payload.users || []
-  renderUsers()
+let usersRequest
+const loadUsers = () => {
+  if (usersRequest) return usersRequest
+  if (bySelector('[data-users-table] [data-role-editing]')) return
+  usersRequest = refreshUsers().finally(() => { usersRequest = null })
+  return usersRequest
+}
+
+const refreshUsers = async () => {
+  let users
+  let message = ''
+  if (!state.users.length) setStatus('[data-users-status]', 'Loading registered profiles…')
+  try {
+    const payload = await adminApiGet('/api/admin-users')
+    if (!Array.isArray(payload.users)) throw new Error('Invalid user list.')
+    users = payload.users
+  } catch (error) {
+    const result = await supabase.from('profiles')
+      .select('id, display_name, role, created_at')
+      .order('created_at', { ascending: false })
+    if (result.error) {
+      setStatus('[data-users-status]', state.users.length ? 'Refresh failed. Showing the last loaded profiles.' : 'Profiles could not load. Select Refresh users to retry.', 'error')
+      return
+    }
+    const previous = new Map(state.users.map((user) => [user.id, user]))
+    users = (result.data || []).map((profile) => ({ ...previous.get(profile.id), ...profile }))
+    message = 'Profiles loaded. Email and access details may be unavailable.'
+  }
+  if (bySelector('[data-users-table] [data-role-editing]')) return
+  const changed = JSON.stringify(users) !== JSON.stringify(state.users)
+  state.users = users
+  if (changed || !users.length) renderUsers()
+  setStatus('[data-users-status]', message)
 }
 
 const reviewCard = (review) => {
@@ -604,6 +638,13 @@ const init = async () => {
   })
   bySelector('[data-admin-refresh]')?.addEventListener('click', () => window.setTimeout(loadAll, 0))
 
+  bySelector('[data-users-refresh]')?.addEventListener('click', loadUsers)
+  const refreshVisibleUsers = () => {
+    if (!document.hidden && bySelector('[data-admin-panel="users"].is-active')) loadUsers()
+  }
+  document.addEventListener('visibilitychange', refreshVisibleUsers)
+  bySelector('[data-admin-tab="users"]')?.addEventListener('click', () => window.setTimeout(refreshVisibleUsers, 0))
+  window.setInterval(refreshVisibleUsers, 20000)
   await loadAll()
 }
 
