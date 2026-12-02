@@ -1,7 +1,7 @@
 import { supabase } from './supabase-client.js'
 
 const ADMIN_ROLES = new Set(['admin', 'super_admin'])
-const ROLE_OPTIONS = ['customer', 'admin', 'super_admin']
+const ROLE_OPTIONS = ['reader', 'admin', 'super_admin']
 const ANNOUNCEMENT_IMAGE_BUCKET = 'announcement-images'
 const MAX_ANNOUNCEMENT_IMAGE_BYTES = 5 * 1024 * 1024
 const getText = (value, fallback = '') => String(value ?? '').trim() || fallback
@@ -76,7 +76,7 @@ const renderUsers = () => {
   const roleFilter = getText(bySelector('[data-user-role]')?.value)
   const users = state.users.filter((profile) => {
     const haystack = `${profile.display_name || ''} ${profile.email || ''}`.toLowerCase()
-    return (!query || haystack.includes(query)) && (!roleFilter || profile.role === roleFilter)
+    return (!query || haystack.includes(query)) && (!roleFilter || (profile.role === 'customer' ? 'reader' : profile.role) === roleFilter)
   })
 
   users.forEach((profile) => {
@@ -94,30 +94,53 @@ const renderUsers = () => {
     })
 
     const controlCell = document.createElement('td')
-    if (isSuperAdmin() && profile.id !== state.user.id) {
+    if (isSuperAdmin() && profile.id !== state.user.id && profile.role !== 'super_admin') {
       const select = document.createElement('select')
       select.className = 'admin-compact-control'
-      ROLE_OPTIONS.forEach((role) => {
-        const option = new Option(formatRole(role), role, false, role === profile.role)
-        select.add(option)
-      })
+      const savedRole = () => profile.role === 'admin' ? 'admin' : 'reader'
+      for (const role of ['reader', 'admin']) {
+        select.add(new Option(formatRole(role), role, false, role === savedRole()))
+      }
       select.setAttribute('aria-label', `Role for ${getText(profile.display_name, profile.email)}`)
-      select.addEventListener('change', async () => {
-        const previousRole = profile.role
-        select.disabled = true
-        const { error } = await supabase.from('profiles').update({ role: select.value }).eq('id', profile.id)
-        if (error) {
-          select.value = previousRole
-          window.alert(error.message || 'Role could not be changed.')
-        } else {
-          profile.role = select.value
-          window.dispatchEvent(new CustomEvent('greyveil:role-changed', { detail: { userId: profile.id } }))
-        }
-        select.disabled = false
+      const save = document.createElement('button')
+      save.type = 'button'
+      save.className = 'admin-action'
+      save.textContent = 'Save role'
+      save.disabled = true
+      const status = document.createElement('span')
+      status.className = 'admin-form-status'
+      status.setAttribute('role', 'status')
+      select.addEventListener('change', () => {
+        status.textContent = ''
+        save.disabled = select.value === savedRole()
       })
-      controlCell.append(select)
+      save.addEventListener('click', async () => {
+        const requestedRole = select.value
+        if (requestedRole === savedRole()) return
+        select.disabled = true
+        save.disabled = true
+        status.textContent = 'Saving…'
+        try {
+          const { data, error } = await supabase.rpc('greyveil_set_account_role', {
+            target_user_id: profile.id,
+            target_role: requestedRole,
+          })
+          if (error) throw error
+          if (data !== requestedRole) throw new Error('The database did not confirm the role.')
+          profile.role = data
+          row.cells[2].textContent = formatRole(data)
+          status.textContent = 'Saved'
+          window.dispatchEvent(new CustomEvent('greyveil:role-changed', { detail: { userId: profile.id } }))
+        } catch (error) {
+          status.textContent = error.message || 'Role could not be saved.'
+        } finally {
+          select.disabled = false
+          save.disabled = select.value === savedRole()
+        }
+      })
+      controlCell.append(select, save, status)
     } else {
-      controlCell.textContent = isSuperAdmin() ? 'Current account' : 'Super admin only'
+      controlCell.textContent = profile.id === state.user.id ? 'Current account' : profile.role === 'super_admin' ? 'Super Admin account' : 'Super Admin only'
     }
     row.append(controlCell)
     table.append(row)
