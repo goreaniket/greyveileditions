@@ -1,0 +1,47 @@
+.gv-editorial {
+  --ed-paper: #f5eee1;
+  --ed-ink: #112d24;
+  --ed-deep: #10281e;
+  --ed-cream: #fff6e8;
+  --ed-gutter: clamp(1.35rem, 6vw, 6rem);
+  --ed-serif: "Cormorant Garamond", Georgia, serif;
+  background: var(--ed-paper);
+}
+.gv-editorial main { background: var(--ed-paper); color: var(--ed-ink); }
+.gv-editorial .ed-hero { display: grid; grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr); background: var(--ed-deep); color: var(--ed-cream); }
+.gv-editorial .ed-hero-copy { align-self: center; padding: clamp(2.5rem, 6vw, 6rem) var(--ed-gutter); padding-right: clamp(1.3rem, 3vw, 3rem); }
+.gv-editorial .ed-hero h1, .gv-editorial .ed-section h2, .gv-editorial .ed-collections h3 { font-family: var(--ed-serif); color: inherit; margin: 0; font-weight: 600; letter-spacing: -.035em; }
+.gv-editorial .ed-hero h1 { font-size: clamp(3.1rem, 6.1vw, 7rem); line-height: .96; max-width: 12ch; text-wrap: balance; }
+.gv-editorial .ed-hero p { font: 500 clamp(1.2rem, 2vw, 2rem)/1.24 var(--ed-serif); color: inherit; margin: 1.35rem 0 0; max-width: 34ch; }
+.gv-editorial .ed-hero p + p { font-size: clamp(1.13rem, 1.65vw, 1.55rem); }
+.gv-editorial .ed-hero a { display: inline-block; margin-top: 1.5rem; }
+.gv-editorial .ed-image { position: relative; min-width: 0; min-height: clamp(24rem, 37vw, 40rem); margin: 0; }
+.gv-editorial .ed-image img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; display: block; }
+.gv-editorial .ed-section { max-width: 105rem; margin-inline: auto; padding: clamp(2rem, 4vw, 4rem) var(--ed-gutter) 0; }
+.gv-editorial .ed-section:last-child { padding-bottom: clamp(2.5rem, 6vw, 5rem); }
+.gv-editorial .ed-section h2 { font-size: clamp(2.35rem, 4.4vw, 5rem); line-height: 1; }
+.gv-editorial .ed-section p { font: 500 clamp(1.15rem, 1.8vw, 1.65rem)/1.35 var(--ed-serif); margin: .65rem 0 0; max-width: 58ch; color: inherit; }
+.gv-editorial .ed-link { color: inherit; font: 600 clamp(1.15rem, 1.65vw, 1.55rem)/1.2 var(--ed-serif); text-decoration: none; }
+.gv-editorial .ed-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+.gv-editorial .ed-link:focus-visible, .gv-editorial .ed-collections a:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+.gv-editorial .ed-collections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.3rem, 3vw, 2.7rem) clamp(1.1rem, 5vw, 5rem); margin-top: 1.7rem; }
+.gv-editorial .ed-collections a { color: inherit; text-decoration: none; }
+.gv-editorial .ed-collections a:hover h3 { text-decoration: underline; text-underline-offset: .19em; }
+.gv-editorial .ed-collections h3 { font-size: clamp(1.65rem, 3vw, 3rem); line-height: 1.04; }
+.gv-editorial .ed-collections span { display: block; margin-top: .3rem; font: 500 1.1rem var(--ed-serif); }
+.gv-editorial .ed-link-group, .gv-editorial .ed-social { display: flex; flex-wrap: wrap; gap: .55rem 1.8rem; margin-top: 1.25rem; }
+.gv-editorial .ed-founder { display: flex; align-items: end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.gv-editorial .ed-founder h2 { font-size: clamp(1.8rem, 2.7vw, 2.6rem); }
+.gv-editorial .ed-contact { display: grid; grid-template-columns: 1.45fr 1fr; gap: 1.75rem 4vw; }
+.gv-editorial .ed-button { display: inline-block; background: var(--ed-ink); color: var(--ed-cream); padding: .8rem 1.5rem; margin-top: 1.15rem; }
+.gv-editorial .ed-contact-actions { align-self: center; display: grid; }
+.gv-editorial .ed-contact-actions > a { display: block; padding: .75rem 0; border-top: 1px solid currentColor; }
+.gv-editorial .ed-social { grid-column: 1 / -1; border-top: 1px solid currentColor; padding-top: .9rem; }
+.gv-editorial .ed-contact-hero .ed-hero-copy { background: #10271e; }
+@media (max-width: 47rem) {
+  .gv-editorial .ed-hero, .gv-editorial .ed-contact { grid-template-columns: minmax(0, 1fr); }
+  .gv-editorial .ed-image { min-height: clamp(14rem, 64vw, 24rem); }
+  .gv-editorial .ed-hero-copy { padding-right: var(--ed-gutter); }
+  .gv-editorial .ed-social { margin-top: 0; }
+}
+@media (max-width: 26rem) { .gv-editorial .ed-collections { grid-template-columns: minmax(0, 1fr); } }
