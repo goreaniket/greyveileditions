@@ -1405,7 +1405,7 @@ const renderBookSeriesFilterOptions = () => {
   const selectedCollectionId = singleNodes.bookFilterCollection?.value || ''
   const selectedVolumeId = singleNodes.bookFilterVolume?.value || ''
   const lookups = buildHierarchyLookups()
-  const seriesItems = sortByOrderTitle(
+  const seriesItems = sortAdminBookSeries(lookups,
     state.seriesItems
       .filter((series) => {
         const parentVolume = lookups.volumesById.get(series.volume_id)
@@ -1466,7 +1466,7 @@ const renderFilesSeriesOptions = () => {
   const selectedCollectionId = singleNodes.filesCollection?.value || ''
   const selectedVolumeId = singleNodes.filesVolume?.value || ''
   const lookups = buildHierarchyLookups()
-  const seriesItems = sortByOrderTitle(
+  const seriesItems = sortAdminBookSeries(lookups,
     state.seriesItems
       .filter((series) => {
         const parentVolume = lookups.volumesById.get(series.volume_id)
@@ -3787,6 +3787,15 @@ const adminBookSeriesOrder = (group) => {
   if (label === 'the human fiction') return 2
   if (getText(group.collection?.title).trim().toLowerCase() === 'the human experience') return 3
   return 4
+}
+
+const sortAdminBookSeries = (lookups, seriesItems) => {
+  const order = (series) => adminBookSeriesOrder({
+    seriesLabel: getText(series.title),
+    collection: lookups.collectionsById.get(series.collection_id)
+      || lookups.collectionsById.get(lookups.volumesById.get(series.volume_id)?.collection_id),
+  })
+  return sortByOrderTitle(seriesItems).sort((a, b) => order(a) - order(b))
 }
 
 const groupedBooksBySeries = (books, lookups = buildHierarchyLookups()) => {
