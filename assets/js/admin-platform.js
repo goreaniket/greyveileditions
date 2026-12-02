@@ -39,7 +39,11 @@ const adminApiGet = async (path) => {
     headers: { Authorization: `Bearer ${token}` },
   })
   const payload = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(payload?.error?.message || 'Admin data could not be loaded.')
+  if (!response.ok) {
+    const error = new Error(payload?.error?.message || 'Admin data could not be loaded.')
+    error.code = payload?.error?.code || `HTTP ${response.status}`
+    throw error
+  }
   return payload
 }
 
@@ -156,14 +160,25 @@ const renderUsers = () => {
 }
 
 let usersRequest
-const loadUsers = () => {
+const loadUsers = (manual = false) => {
+  if (bySelector('[data-users-table] [data-role-editing]')) {
+    if (manual) setStatus('[data-users-status]', 'Save or revert your pending role change, then refresh.', 'info')
+    return usersRequest
+  }
+  if (manual) setStatus('[data-users-status]', 'Refreshing registered profiles…')
   if (usersRequest) return usersRequest
-  if (bySelector('[data-users-table] [data-role-editing]')) return
-  usersRequest = refreshUsers().finally(() => { usersRequest = null })
+  const button = bySelector('[data-users-refresh]')
+  if (button) button.disabled = true
+  usersRequest = refreshUsers(manual).catch(() => {
+    setStatus('[data-users-status]', 'Refresh failed. Select Refresh users to retry.', 'error')
+  }).finally(() => {
+    if (button) button.disabled = false
+    usersRequest = null
+  })
   return usersRequest
 }
 
-const refreshUsers = async () => {
+const refreshUsers = async (manual) => {
   let users
   let message = ''
   if (!state.users.length) setStatus('[data-users-status]', 'Loading registered profiles…')
@@ -171,6 +186,7 @@ const refreshUsers = async () => {
     const payload = await adminApiGet('/api/admin-users')
     if (!Array.isArray(payload.users)) throw new Error('Invalid user list.')
     users = payload.users
+    if (users.some((user) => !user.email)) message = 'Some email addresses could not be retrieved from the admin directory.'
   } catch (error) {
     const [result, orders, grants] = await Promise.all([
       supabase.from('profiles').select('id, display_name, role, created_at').order('created_at', { ascending: false }),
@@ -200,13 +216,13 @@ const refreshUsers = async () => {
         },
       }
     })
-    message = 'The full email directory could not load. Showing data available to this admin session.'
+    message = `Email directory unavailable (${error.code || 'network error'}). Showing data available to this admin session.`
   }
   if (bySelector('[data-users-table] [data-role-editing]')) return
   const changed = JSON.stringify(users) !== JSON.stringify(state.users)
   state.users = users
   if (changed || !users.length) renderUsers()
-  setStatus('[data-users-status]', message)
+  setStatus('[data-users-status]', message || (manual ? `Refreshed. ${users.length} registered profiles.` : ''), message ? 'info' : '')
 }
 
 const reviewCard = (review) => {
@@ -658,7 +674,7 @@ const init = async () => {
   })
   bySelector('[data-admin-refresh]')?.addEventListener('click', () => window.setTimeout(loadAll, 0))
 
-  bySelector('[data-users-refresh]')?.addEventListener('click', loadUsers)
+  bySelector('[data-users-refresh]')?.addEventListener('click', () => loadUsers(true))
   const refreshVisibleUsers = () => {
     if (!document.hidden && bySelector('[data-admin-panel="users"].is-active')) loadUsers()
   }
