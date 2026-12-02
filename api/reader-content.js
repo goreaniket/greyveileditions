@@ -21,7 +21,7 @@ const serviceKey = () => {
       throw new ReaderDeliveryError(500, 'Reader delivery is not configured.', 'server_config_missing')
     }
   }
-  const key = getText(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY)
+  const key = getText(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY)
   if (!key) throw new ReaderDeliveryError(500, 'Reader delivery is not configured.', 'server_config_missing')
   return key
 }
@@ -32,15 +32,22 @@ const parseResponse = async (response) => {
   try { return JSON.parse(text) } catch (_error) { return text }
 }
 
-const serviceHeaders = () => ({
-  apikey: serviceKey(),
-  Authorization: `Bearer ${serviceKey()}`,
-})
+const serviceHeaders = () => {
+  const key = serviceKey()
+  return key.startsWith('sb_secret_') ? { apikey: key } : {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+  }
+}
 
 const checkedJson = async (url, options = {}, code = 'reader_delivery_failed') => {
   const response = await fetch(url, options)
   const payload = await parseResponse(response)
-  if (!response.ok) throw new ReaderDeliveryError(500, 'Reader delivery failed.', code)
+  if (!response.ok) {
+    const upstreamCode = typeof payload?.code === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(payload.code) ? payload.code : 'unknown'
+    console.warn('Reader upstream request failed', { operation: code, status: response.status, upstreamCode, project: new URL(supabaseUrl()).hostname })
+    throw new ReaderDeliveryError(500, 'Reader delivery failed.', code)
+  }
   return payload
 }
 
