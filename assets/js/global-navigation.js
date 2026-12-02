@@ -117,6 +117,7 @@
       ["Library", "/library/"],
       ["Explore", "/connect/discover/"],
       ["About", "/about/"],
+      ["Founder", "/founder/"],
       ["Community", "/community/"],
       ["Contact", "/contact/"],
       ["My Account", "/account/"],
