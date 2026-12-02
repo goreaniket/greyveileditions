@@ -2754,15 +2754,18 @@ const verifyCurrentAdminRole = async () => {
   return data.role
 }
 
-const triggerSignedDownload = (url, fileName) => {
+const saveBookFile = (file, fileName) => {
+  const url = URL.createObjectURL(file)
   const link = document.createElement('a')
   link.href = url
   link.download = getText(fileName, 'greyveil-file')
-  link.target = '_blank'
-  link.rel = 'noopener'
   document.body.append(link)
-  link.click()
-  link.remove()
+  try {
+    link.click()
+  } finally {
+    link.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
+  }
 }
 
 const refreshBookFileMetadata = async (book, fileType) => {
@@ -2824,24 +2827,23 @@ const handleBookFileDownload = async (book, fileType, status, button) => {
     return
   }
 
-  const { data, error } = await supabase.storage
-    .from(BOOK_FILE_BUCKET)
-    .createSignedUrl(record.storage_path, SIGNED_URL_TTL_SECONDS, {
-      download: record.file_name || config.storageName,
-    })
+  try {
+    const { data, error } = await supabase.storage
+      .from(BOOK_FILE_BUCKET)
+      .download(record.storage_path)
+    if (error) throw error
+    if (!(data instanceof Blob) || !data.size) throw new Error('The stored file is empty.')
 
-  restoreButton()
-
-  if (error || !data?.signedUrl) {
-    setFormStatus(status, 'Signed download could not be created. Check the dashboard alert for details.', 'error')
-    setTableError('book_files_storage', error || new Error('Signed URL was not returned.'), 'signed download')
-    return
+    saveBookFile(data, record.file_name || config.storageName)
+    clearTableError('book_files')
+    clearTableError('book_files_storage')
+    setFormStatus(status, `${config.label} download started. Check Chrome Downloads.`, 'success')
+  } catch (error) {
+    setTableError('book_files_storage', error, 'book file download')
+    setFormStatus(status, `${config.label} could not be downloaded. ${error.message || 'Try again.'}`, 'error')
+  } finally {
+    restoreButton()
   }
-
-  clearTableError('book_files')
-  clearTableError('book_files_storage')
-  setFormStatus(status, `${config.label} download opened.`, 'success')
-  triggerSignedDownload(data.signedUrl, record.file_name || config.storageName)
 }
 
 const replaceRecord = (records, keyName, nextRecord) => {
