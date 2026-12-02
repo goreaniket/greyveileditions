@@ -2826,7 +2826,9 @@ const handleBookFileDownload = async (book, fileType, status, button) => {
 
   const { data, error } = await supabase.storage
     .from(BOOK_FILE_BUCKET)
-    .createSignedUrl(record.storage_path, SIGNED_URL_TTL_SECONDS)
+    .createSignedUrl(record.storage_path, SIGNED_URL_TTL_SECONDS, {
+      download: record.file_name || config.storageName,
+    })
 
   restoreButton()
 

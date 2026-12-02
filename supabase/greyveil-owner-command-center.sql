@@ -53,7 +53,7 @@ begin
   end if;
   if configured_owner_id is not null then
     if configured_owner_id !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' then
-      raise exception 'greyveil.owner_user_id must be the verified owner's auth.users UUID.';
+      raise exception 'greyveil.owner_user_id must be the verified owner''s auth.users UUID.';
     end if;
     if owner_exists and existing_owner_id <> configured_owner_id::uuid then
       raise exception 'An owner identity already exists; owner replacement requires a separately approved operation.';
@@ -362,7 +362,7 @@ declare result jsonb;
 begin
   perform public.greyveil_command_center_require('analytics.read');
   select jsonb_build_object(
-    'readers', (select count(*) from public.profiles where role = 'customer'),
+    'readers', (select count(*) from public.profiles where role in ('reader','customer')),
     'books', (select count(*) from public.books),
     'orders', (select count(*) from public.orders),
     'captured_orders', (select count(*) from public.orders where status = 'paid'),
@@ -401,7 +401,7 @@ begin
   return query
   select s.id, case when s.is_anonymous then null else s.author_id end,
     case when s.is_anonymous then 'Anonymous reader' else coalesce(nullif(p.display_name, ''), 'Greyveil reader') end,
-    case when s.is_anonymous then null else u.email end,
+    case when s.is_anonymous then null else u.email::text end,
     s.response_request, s.title, s.status, s.is_anonymous, s.created_at,
     a.assigned_to, assignee.display_name,
     (select count(*) from public.story_responses r where r.story_id = s.id and r.read_at is null)
@@ -579,7 +579,7 @@ begin
   perform public.greyveil_command_center_require('users.read');
   if p_limit not between 1 and 200 then raise exception 'Invalid reader page size.' using errcode = '22023'; end if;
   return query
-    select p.id, coalesce(nullif(p.display_name, ''), 'Greyveil reader'), u.email, p.role, p.created_at
+    select p.id, coalesce(nullif(p.display_name, ''), 'Greyveil reader'), u.email::text, p.role, p.created_at
     from public.profiles p join auth.users u on u.id = p.id
     where p_search is null or p_search = '' or
       concat_ws(' ', p.display_name, u.email, p.role) ilike '%' || p_search || '%'
@@ -657,7 +657,7 @@ set search_path = public, pg_temp
 as $$
 begin
   perform public.greyveil_command_center_require('staff.read');
-  return query select a.user_id, coalesce(nullif(p.display_name, ''), u.email), u.email,
+  return query select a.user_id, coalesce(nullif(p.display_name, ''), u.email::text), u.email::text,
     a.staff_role, a.active, u.email_confirmed_at is null, a.created_at, a.revoked_at
   from public.greyveil_staff_access a left join public.profiles p on p.id = a.user_id
   join auth.users u on u.id = a.user_id order by a.created_at desc;
