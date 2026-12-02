@@ -2914,7 +2914,61 @@ const refreshCoverPreview = async (record, image, status, button) => {
     }
     signedPreviewTimers.delete(image)
   }, SIGNED_PREVIEW_CLEAR_DELAY))
-  setFormStatus(status, 'Preview refreshed for this admin session.', 'success')
+  setFormStatus(status)
+}
+
+const openFrontCover = async (book, record, status, button) => {
+  if (!record?.storage_path || button.disabled) return
+  button.disabled = true
+  setFormStatus(status, 'Loading front cover…', 'info')
+  let url
+  let dialog
+  const cleanup = () => {
+    dialog?.remove()
+    if (url) URL.revokeObjectURL(url)
+  }
+  try {
+    const { data, error } = await supabase.storage.from(BOOK_COVER_BUCKET).download(record.storage_path)
+    if (error) throw error
+    if (!(data instanceof Blob) || !data.size) throw new Error('The stored cover is empty.')
+    url = URL.createObjectURL(data)
+    const title = `${getText(book.title, 'Book')} front cover`
+    const enlarged = document.createElement('img')
+    enlarged.alt = title
+    enlarged.src = url
+    Object.assign(enlarged.style, { display: 'block', maxWidth: '100%', maxHeight: '74vh', objectFit: 'contain', margin: '12px auto 0' })
+    await enlarged.decode()
+    if (!button.isConnected) {
+      cleanup()
+      return
+    }
+
+    dialog = document.createElement('dialog')
+    dialog.setAttribute('aria-label', title)
+    Object.assign(dialog.style, { width: 'min(90vw, 680px)', maxHeight: '92vh', padding: '16px' })
+    const header = document.createElement('header')
+    Object.assign(header.style, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' })
+    const close = createNode('button', 'admin-inline-action', 'Close')
+    close.type = 'button'
+    close.addEventListener('click', () => dialog.close())
+    header.append(createNode('strong', '', title), close)
+    dialog.append(header, enlarged)
+    dialog.addEventListener('close', () => {
+      cleanup()
+      if (button.isConnected) button.focus()
+    }, { once: true })
+    document.body.append(dialog)
+    dialog.showModal()
+    close.focus()
+    clearTableError('book_covers_storage')
+    setFormStatus(status)
+  } catch (error) {
+    cleanup()
+    setTableError('book_covers_storage', error, 'front cover preview')
+    setFormStatus(status, 'Front cover could not be opened. Try Preview again.', 'error')
+  } finally {
+    button.disabled = false
+  }
 }
 
 const handleCoverUpload = async (book, coverType, input, status, button) => {
@@ -3113,7 +3167,12 @@ const renderCoverManagement = (book) => {
     setFormStatus(status)
   })
   upload.addEventListener('click', () => handleCoverUpload(book, coverType, input, status, upload))
-  previewButton.addEventListener('click', () => refreshCoverPreview(bookCoverRecord(book, coverType), image, status, previewButton))
+  const openPreview = () => openFrontCover(book, bookCoverRecord(book, coverType), status, previewButton)
+  previewButton.addEventListener('click', openPreview)
+  if (record) {
+    image.style.cursor = 'zoom-in'
+    image.addEventListener('click', openPreview)
+  }
 
   const actions = createNode('div', 'admin-managed-file__actions')
   actions.append(previewButton, input, upload)
