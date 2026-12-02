@@ -254,3 +254,7 @@ body.gv-page.project-theme{background:var(--porcelain)!important;color:var(--ink
 .gv-collection-empty{grid-column:1/-1;padding:22px;border:1px solid rgba(52,59,56,.18);color:var(--quiet)}
 .gv-path-band{margin:40px -7vw -110px}
 @media(max-width:760px){.gv-series-grid,.gv-stage-grid,.gv-topic-grid,.gv-book-grid{grid-template-columns:1fr}.gv-series-card:nth-child(even),.gv-stage-card:nth-child(even),.gv-topic-card:nth-child(even){padding-left:0;border-left:0}.gv-book-card{grid-template-columns:100px minmax(0,1fr);gap:14px}.gv-collection-toolbar{grid-template-columns:1fr}.gv-path-band{margin-left:-7vw;margin-right:-7vw}}
+
+.gv-series-posters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1vw,14px);list-style:none;padding:0;margin:20px 0 0;max-width:370px}
+.gv-series-posters a{display:block}
+.gv-series-posters img{display:block;width:100%;aspect-ratio:2/3;object-fit:contain}
