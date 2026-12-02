@@ -161,25 +161,30 @@ const requireAdminUser = async (user) => {
 const listAdminUsers = async (user) => {
   await requireAdminUser(user)
   const key = supabaseServiceKey()
-  const [authResponse, profiles, paidOrders, accessGrants] = await Promise.all([
+  const [authResult, profileResult, ordersResult, grantsResult] = await Promise.allSettled([
     fetch(`${supabaseUrl()}/auth/v1/admin/users?per_page=1000`, {
       headers: { apikey: key, Authorization: `Bearer ${key}` },
     }),
     selectRows('profiles', { select: 'id, display_name, role, created_at', order: 'created_at.desc' }),
     selectRows('orders', {
       status: 'eq.paid',
-      select: 'user_id, purchase_type, book_id, series_id, collection_id, amount',
+      select: 'user_id, purchase_type',
     }),
     selectRows('book_access', {
       is_visible: 'eq.true',
       can_read: 'eq.true',
-      select: 'user_id, book_id, expires_at',
+      select: 'user_id, expires_at',
     }),
   ])
-  const authPayload = await parseJsonResponse(authResponse)
-  if (!authResponse.ok) throw new ApiError(authResponse.status, 'Users could not be loaded.', 'auth_admin_read_failed')
+  if (profileResult.status === 'rejected') throw profileResult.reason
+  const authResponse = authResult.status === 'fulfilled' ? authResult.value : null
+  const authPayload = authResponse?.ok ? await parseJsonResponse(authResponse) : null
   const authUsers = Array.isArray(authPayload?.users) ? authPayload.users : []
   const authById = new Map(authUsers.map((item) => [String(item.id), item]))
+  authById.set(String(user.id), user)
+  const profiles = profileResult.value
+  const paidOrders = ordersResult.status === 'fulfilled' ? ordersResult.value : []
+  const accessGrants = grantsResult.status === 'fulfilled' ? grantsResult.value : []
   const now = Date.now()
   return profiles.map((profile) => {
     const authUser = authById.get(String(profile.id))
@@ -200,6 +205,7 @@ const listAdminUsers = async (user) => {
         series: orders.filter((order) => order.purchase_type === 'series').length,
         collections: orders.filter((order) => order.purchase_type === 'collection').length,
         direct_grants: grants.length,
+        incomplete: ordersResult.status === 'rejected' || grantsResult.status === 'rejected',
       },
     }
   })

@@ -66,6 +66,7 @@ const accessSummary = (summary) => {
     summary.books ? `${summary.books} book` : '',
     summary.direct_grants ? `${summary.direct_grants} grant` : '',
   ].filter(Boolean)
+  if (summary.incomplete) return [...parts, 'Some access details unavailable'].join(', ')
   return parts.join(', ') || 'No paid access'
 }
 
@@ -171,16 +172,35 @@ const refreshUsers = async () => {
     if (!Array.isArray(payload.users)) throw new Error('Invalid user list.')
     users = payload.users
   } catch (error) {
-    const result = await supabase.from('profiles')
-      .select('id, display_name, role, created_at')
-      .order('created_at', { ascending: false })
+    const [result, orders, grants] = await Promise.all([
+      supabase.from('profiles').select('id, display_name, role, created_at').order('created_at', { ascending: false }),
+      supabase.from('orders').select('user_id, purchase_type').eq('status', 'paid'),
+      supabase.from('book_access').select('user_id, expires_at').eq('is_visible', true).eq('can_read', true),
+    ])
     if (result.error) {
       setStatus('[data-users-status]', state.users.length ? 'Refresh failed. Showing the last loaded profiles.' : 'Profiles could not load. Select Refresh users to retry.', 'error')
       return
     }
     const previous = new Map(state.users.map((user) => [user.id, user]))
-    users = (result.data || []).map((profile) => ({ ...previous.get(profile.id), ...profile }))
-    message = 'Profiles loaded. Email and access details may be unavailable.'
+    const now = Date.now()
+    users = (result.data || []).map((profile) => {
+      const cached = previous.get(profile.id)
+      const paid = (orders.data || []).filter((order) => order.user_id === profile.id)
+      const activeGrants = (grants.data || []).filter((grant) => grant.user_id === profile.id && (!grant.expires_at || Date.parse(grant.expires_at) > now))
+      return {
+        ...cached,
+        ...profile,
+        email: cached?.email || (profile.id === state.user.id ? state.user.email : ''),
+        summary: orders.error && grants.error ? cached?.summary : {
+          books: paid.filter((order) => order.purchase_type === 'book').length,
+          series: paid.filter((order) => order.purchase_type === 'series').length,
+          collections: paid.filter((order) => order.purchase_type === 'collection').length,
+          direct_grants: activeGrants.length,
+          incomplete: Boolean(orders.error || grants.error),
+        },
+      }
+    })
+    message = 'The full email directory could not load. Showing data available to this admin session.'
   }
   if (bySelector('[data-users-table] [data-role-editing]')) return
   const changed = JSON.stringify(users) !== JSON.stringify(state.users)
