@@ -15,7 +15,14 @@
 <link rel="stylesheet" href="/greyveil-2-preview/pages.css">
   <link rel="stylesheet" href="/assets/css/style.css" />
   <link rel="stylesheet" href="/assets/css/global-navigation.css">
-<meta property="og:image" content="https://greyveileditions.site/assets/images/greyveil-green-logo.jpeg"><meta property="og:image:alt" content="Greyveil Editions green three-leaf logo"><meta name="twitter:image" content="https://greyveileditions.site/assets/images/greyveil-green-logo.jpeg"><meta name="twitter:image:alt" content="Greyveil Editions green three-leaf logo"><link rel="icon" type="image/png" sizes="192x192" href="/assets/images/greyveil-favicon-192.png"></head>
+<meta property="og:image" content="https://greyveileditions.site/assets/images/greyveil-green-logo.jpeg"><meta property="og:image:alt" content="Greyveil Editions green three-leaf logo"><meta name="twitter:image" content="https://greyveileditions.site/assets/images/greyveil-green-logo.jpeg"><meta name="twitter:image:alt" content="Greyveil Editions green three-leaf logo"><link rel="icon" type="image/png" sizes="192x192" href="/assets/images/greyveil-favicon-192.png"><style>
+.account-resume-card{display:grid;grid-template-columns:minmax(72px,112px) minmax(0,1fr);align-items:center;gap:clamp(12px,4vw,26px)}
+.account-resume-card img{width:100%;height:auto;border-radius:6px}
+.account-resume-card details,.account-resume-card div{min-width:0}
+.account-resume-card progress{display:block;width:min(100%,16rem);margin-block:10px 4px;accent-color:#526a51}
+.account-resume-card h3{overflow-wrap:anywhere}
+.account-resume-card:not(:has(img)){grid-template-columns:1fr}
+</style></head>
 <body class="gv-page" data-auth-page="account">
   <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="cursor-glow" aria-hidden="true"></div>
@@ -49,32 +56,9 @@
       </div>
     </section>
 
-    <section class="section page-shell feedback-layout account-profile-section">
-      <article class="contact-card feedback-form auth-card reveal" data-auth-view hidden>
-        <p class="eyebrow">Profile &amp; Security</p>
-        <h2>Your reader details</h2>
-        <div class="account-details">
-          <p class="account-detail">
-            <strong>Email</strong>
-            <span data-account-email></span>
-          </p>
-        </div>
-        <form class="account-profile-form" data-account-profile-form>
-          <label for="account-display-name"><span>Display name</span><input id="account-display-name" name="display_name" minlength="2" maxlength="80" autocomplete="name" required /></label>
-          <div class="account-profile-form__actions">
-            <button class="button ghost" type="submit">Save name</button>
-            <p class="form-status" data-account-profile-status role="status" aria-live="polite"></p>
-          </div>
-        </form>
-        <div class="account-security-action" data-account-password-action hidden>
-          <div><strong>Password</strong><span>We’ll email secure reset instructions to your account.</span></div>
-          <a class="button ghost" href="/forgot-password/">Reset password</a>
-        </div>
-        <div class="contact-actions" data-account-actions>
-          <button class="button primary" type="button" data-logout-button>Sign out</button>
-        </div>
-        <p class="form-status" data-auth-status role="status" aria-live="polite"></p>
-      </article>
+    <section class="section page-shell account-resume" id="continue-reading" data-account-resume hidden>
+      <div class="section-heading"><h2>Continue Reading</h2></div>
+      <article class="payment-history-card account-resume-card" data-account-resume-content></article>
     </section>
 
     <section class="section page-shell account-overview reveal" data-account-overview hidden>
@@ -106,6 +90,7 @@
       <article class="library-empty" data-library-empty hidden>
         <h3>Your library is currently empty.</h3>
         <p>Readable books will appear here after access is added to your account.</p>
+        <a class="button primary" href="/library/">Browse the Library</a>
       </article>
     </section>
 
@@ -123,7 +108,7 @@
       <div class="section-heading">
         <div>
           <p class="eyebrow">Payments</p>
-          <h2>Your Payments</h2>
+          <h2>Orders &amp; Receipts</h2>
           <p>Your Greyveil checkout activity and current payment status.</p>
         </div>
       </div>
@@ -149,6 +134,35 @@
       <p class="form-status" role="status">Activity is stored in this browser and is not synced across devices.</p>
     </section>
 
+  
+
+    <section id="account-settings" class="section page-shell feedback-layout account-profile-section">
+      <article class="contact-card feedback-form auth-card reveal" data-auth-view hidden>
+        <p class="eyebrow">Profile &amp; Security</p>
+        <h2>Account Settings</h2>
+        <div class="account-details">
+          <p class="account-detail">
+            <strong>Email</strong>
+            <span data-account-email></span>
+          </p>
+        </div>
+        <form class="account-profile-form" data-account-profile-form>
+          <label for="account-display-name"><span>Display name</span><input id="account-display-name" name="display_name" minlength="2" maxlength="80" autocomplete="name" required /></label>
+          <div class="account-profile-form__actions">
+            <button class="button ghost" type="submit">Save name</button>
+            <p class="form-status" data-account-profile-status role="status" aria-live="polite"></p>
+          </div>
+        </form>
+        <div class="account-security-action" data-account-password-action hidden>
+          <div><strong>Password</strong><span>We’ll email secure reset instructions to your account.</span></div>
+          <a class="button ghost" href="/forgot-password/">Reset password</a>
+        </div>
+        <div class="contact-actions" data-account-actions>
+          <button class="button primary" type="button" data-logout-button>Sign out</button>
+        </div>
+        <p class="form-status" data-auth-status role="status" aria-live="polite"></p>
+      </article>
+    </section>
   </main>
 
   <footer class="site-footer site-footer--rich">
@@ -180,7 +194,7 @@
   </footer>
 
   <script src="/assets/js/main.js?v=20261128" defer></script>
-  <script type="module" src="/assets/js/auth.js"></script>
+  <script type="module" src="/assets/js/auth.js?v=reader-dashboard-1"></script>
   <script src="/assets/js/global-navigation.js?v=20261128" defer></script>
 </body>
 </html>

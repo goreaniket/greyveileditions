@@ -175,12 +175,16 @@ const readingProgressFor = (book) => {
   if (!book?.slug) return { percent: 0, state: 'start' }
   try {
     const prefix = `greyveil:${book.slug}:continuous-reader:`
-    const key = Object.keys(localStorage).find((candidate) => candidate.startsWith(prefix))
-    if (!key) return { percent: 0, state: 'start' }
-    const saved = JSON.parse(localStorage.getItem(key) || '{}')
-    const percent = Math.max(0, Math.min(100, Math.round(Number(saved.scrollRatio || 0) * 100)))
+    const saved = Object.keys(localStorage)
+      .filter((key) => key.startsWith(prefix))
+      .map((key) => { try { return JSON.parse(localStorage.getItem(key) || '{}') } catch { return {} } })
+      .filter((record) => record && typeof record === 'object')
+      .sort((left, right) => (Date.parse(right.lastReadAt) || 0) - (Date.parse(left.lastReadAt) || 0))[0]
+    if (!saved) return { percent: 0, state: 'start' }
+    const percent = Math.max(0, Math.min(100, Math.round((Number(saved.scrollRatio) || 0) * 100)))
     return {
       percent,
+      lastReadAt: Date.parse(saved.lastReadAt) || 0,
       state: percent >= 95 ? 'completed' : percent > 1 ? 'continue' : 'start',
     }
   } catch (_error) {
@@ -347,6 +351,14 @@ const paymentHistoryCard = (order, payment, user) => {
     receiptButton.textContent = 'View / Save Receipt'
     receiptButton.addEventListener('click', () => openPaymentReceipt(order, payment, user))
     card.append(receiptButton)
+    const help = document.createElement('a')
+    help.className = 'button ghost'
+    const reference = getText(order.id)
+    const subject = encodeURIComponent('Greyveil reading access issue')
+    const body = encodeURIComponent(reference ? 'Order reference: ' + reference + '\n\nDescribe what happens when you open your book:\n' : 'Describe what happens when you open your book:\n')
+    help.href = 'mailto:greyveileditions@gmail.com?subject=' + subject + '&body=' + body
+    help.textContent = 'Report an access issue'
+    card.append(help)
   }
   return card
 }
@@ -722,15 +734,8 @@ export const groupLibraryItems = (items = []) => {
 
 const renderLibraryHierarchy = (container, items, role, access) => {
   clearNode(container)
-  const continuing = items
-    .map((item) => ({ item, state: libraryBookState(item, access) }))
-    .filter(({ state }) => state.key === 'continue')
-    .sort((left, right) => right.state.progress.percent - left.state.progress.percent)
-    .slice(0, 4)
-  const continuingIds = new Set(continuing.map(({ item }) => String(item.book.id)))
   const recentCutoff = Date.now() - 90 * 24 * 60 * 60 * 1000
   const recent = items
-    .filter((item) => !continuingIds.has(String(item.book.id)))
     .filter((item) => {
       const createdAt = Date.parse(item.book.created_at)
       return Number.isFinite(createdAt) && createdAt >= recentCutoff
@@ -738,8 +743,8 @@ const renderLibraryHierarchy = (container, items, role, access) => {
     .sort((left, right) => Date.parse(right.book.created_at) - Date.parse(left.book.created_at))
     .slice(0, 4)
 
-  if (continuing.length || recent.length) {
-    const highlights = createLibraryHighlights(continuing, recent)
+  if (recent.length) {
+    const highlights = createLibraryHighlights([], recent)
     container.append(highlights)
   }
 
@@ -807,6 +812,42 @@ const createLibraryHighlights = (continuing, recent) => {
   return highlights
 }
 
+const renderContinueReading = (items, access) => {
+  const section = document.querySelector('[data-account-resume]')
+  const content = section?.querySelector('[data-account-resume-content]')
+  if (!content) return
+  clearNode(content)
+  const latest = items.map((item) => ({ item, state: libraryBookState(item, access) }))
+    .filter(({ state }) => state.key === 'continue' || (state.key === 'start' && state.progress?.lastReadAt))
+    .sort((a, b) => b.state.progress.lastReadAt - a.state.progress.lastReadAt || b.state.progress.percent - a.state.progress.percent)[0]
+  section.hidden = !latest
+  if (!latest) return
+  const { book, series } = latest.item
+  const coverPath = bookCoverPath(book)
+  if (coverPath) {
+    const cover = document.createElement('img')
+    cover.src = coverPath
+    cover.alt = ''
+    cover.addEventListener('error', () => cover.remove(), { once: true })
+    content.append(cover)
+  }
+  const details = document.createElement('div')
+  const title = document.createElement('h3')
+  title.textContent = getText(book.title, 'Greyveil Book')
+  const progress = document.createElement('progress')
+  progress.max = 100
+  progress.value = latest.state.progress.percent
+  progress.setAttribute('aria-label', 'Reading progress')
+  const label = document.createElement('p')
+  label.textContent = latest.state.progress.percent + '% read on this device'
+  const resume = document.createElement('a')
+  resume.className = 'button primary'
+  resume.href = bookReaderPath(book, series)
+  resume.textContent = 'Resume reading'
+  details.append(title, progress, label, resume)
+  content.append(details)
+}
+
 const renderAccountLibrary = async (user, profile, role, { force = false } = {}) => {
   const nodes = libraryNodes()
   if (!nodes.section || !nodes.grid) return
@@ -848,6 +889,7 @@ const renderAccountLibrary = async (user, profile, role, { force = false } = {})
     if (runId !== accountLibraryRun) return
 
     const sortedItems = sortLibraryItems(items)
+    renderContinueReading(sortedItems, access)
     renderLibraryHierarchy(nodes.grid, sortedItems, role, access)
     renderAccountOverview(sortedItems, snapshot)
     renderAccountPass(snapshot)
@@ -862,6 +904,7 @@ const renderAccountLibrary = async (user, profile, role, { force = false } = {})
       code: error?.code,
     })
     clearNode(nodes.grid)
+    renderContinueReading([], null)
     if (nodes.empty) nodes.empty.hidden = true
     setStatus(nodes.status, 'We could not load your library right now. Please refresh and try again.', 'error')
   } finally {
