@@ -1,5 +1,5 @@
 import { supabase } from "./supabase-client.js";
-import { formatCurrency } from "./commerce.js";
+import { formatCurrency, PURCHASES_PAUSED } from "./commerce.js";
 
 const CART_KEY = "greyveil-cart";
 const SERIES_ORDER = [
@@ -108,7 +108,7 @@ const withCurrentPrices = async (books) => {
     return {
       ...book,
       currentPrice: confirmed ? amount : LIST_PRICES[slug] ?? null,
-      purchasable: confirmed && record.visibility === "paid" && record.is_active !== false,
+      purchasable: !PURCHASES_PAUSED && confirmed && record.visibility === "paid" && record.is_active !== false,
     };
   });
 };
@@ -272,22 +272,15 @@ const renderCart = async () => {
         host.replaceChildren(element("p", "store-status", "Your cart is empty."));
         return;
       }
-      const priceResult = await supabase.from("books")
-        .select("slug, price_amount, visibility, is_active")
-        .in("slug", items.map(slugFor));
-      const priceBySlug = new Map((priceResult.data || []).map((item) => [item.slug, item]));
-      if (priceResult.error) {
-        console.error("Greyveil cart pricing could not be loaded.", priceResult.error);
-        if (status) {
-          status.textContent = "Current prices could not be confirmed from Greyveil's catalogue. Checkout remains subject to secure server-side validation.";
-          status.dataset.status = "error";
-        }
-      } else if (status) {
-        status.textContent = "Each item is checked and purchased separately through secure checkout.";
+      const pricedItems = await withCurrentPrices(items);
+      if (status) {
+        status.textContent = PURCHASES_PAUSED
+          ? "Purchases are paused. You can still view book details or remove items."
+          : "Each available item is purchased separately.";
         status.dataset.status = "info";
       }
       const list = element("div", "store-cart-list");
-      items.forEach((book) => {
+      pricedItems.forEach((book) => {
         const item = element("article", "store-cart-item");
         const cover = element("img");
         cover.src = coverPathFor(book);
@@ -295,19 +288,17 @@ const renderCart = async () => {
         cover.loading = "lazy";
         const details = element("div");
         details.append(element("h2", "", book.title), element("p", "", book.series));
-        const priceRecord = priceBySlug.get(slugFor(book));
-        if (Number.isInteger(Number(priceRecord?.price_amount)) && Number(priceRecord.price_amount) > 0) {
-          details.append(element("p", "store-book-price", formatCurrency(priceRecord.price_amount)));
-        } else {
-          details.append(element("p", "store-book-price", "Price unavailable"));
-        }
+        details.append(element("p", "store-book-price",
+          book.currentPrice ? formatCurrency(book.currentPrice) : "Price unavailable"));
         const actions = element("div", "store-cart-actions");
         actions.append(link(detailPathFor(book), "store-button", "Product details"));
-        const buy = button("Buy now", "store-button store-button--primary");
-        buy.dataset.purchaseType = "book";
-        buy.dataset.purchaseSlug = slugFor(book);
-        buy.dataset.purchaseLabel = "Buy now";
-        actions.append(buy);
+        if (book.purchasable) {
+          const buy = button("Buy now", "store-button store-button--primary");
+          buy.dataset.purchaseType = "book";
+          buy.dataset.purchaseSlug = slugFor(book);
+          buy.dataset.purchaseLabel = "Buy now";
+          actions.append(buy);
+        }
         const remove = button("Remove", "store-button");
         remove.addEventListener("click", async () => {
           saveCart(readCart().filter((slug) => slug !== slugFor(book)));

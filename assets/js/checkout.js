@@ -1,6 +1,7 @@
 import { supabase } from './supabase-client.js'
 import {
   checkoutSelectionFromSearch,
+  PURCHASES_PAUSED,
   edgeFunctionPost,
   formatCurrency,
   getText,
@@ -231,6 +232,7 @@ const initCheckout = async () => {
     node('[data-checkout-error-title]').textContent = title
     node('[data-checkout-error-message]').textContent = message
   }
+  if (PURCHASES_PAUSED) return showError('Purchases are paused.', 'You can still browse the Greyveil library and view book details.')
   if (!selection) return showError('This checkout link is invalid.', 'Choose a product from the Greyveil catalogue and try again.')
   document.querySelectorAll('[data-checkout-return]').forEach((link) => { link.href = selection.returnPath })
 

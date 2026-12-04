@@ -1,5 +1,7 @@
 import { getCurrentSessionOnce, supabase } from './supabase-client.js'
 
+export const PURCHASES_PAUSED = true
+
 export const VALID_PURCHASE_TYPES = new Set(['book', 'series', 'collection', 'pass'])
 const CHECKOUT_SCRIPT_URL = 'https://checkout.razorpay.com/v1/checkout.js'
 const ID_PATTERN = /^(?:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}|\d+)$/i

@@ -1,6 +1,7 @@
 import { supabase } from './supabase-client.js'
 import {
   checkoutUrlForPayload,
+  PURCHASES_PAUSED,
   formatCurrency,
   getText,
   purchasePayloadForElement,
@@ -18,7 +19,6 @@ import {
 
 let initialized = false
 let entitlementRefreshRun = 0
-const PURCHASES_PAUSED = true
 
 const statusFor = (button) => {
   const described = button.getAttribute('aria-describedby')

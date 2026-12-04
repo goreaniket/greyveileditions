@@ -290,7 +290,7 @@
     });
   });
   if (!/^\/admin(?:\/|$)/.test(window.location.pathname)) {
-    import("/assets/js/storefront.js?v=book-list-prices-1").catch((error) => {
+    import("/assets/js/storefront.js?v=book-list-prices-2").catch((error) => {
       console.error("Greyveil storefront could not be initialized.", error);
     });
   }
