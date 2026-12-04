@@ -67,24 +67,48 @@ const readCatalogue = async () => {
   return sortBooks(catalogue.books);
 };
 
+// Approved list prices for books whose checkout is closed.
+const LIST_PRICES = Object.freeze({
+  "the-last-shift": 14900,
+  "the-last-shift-ii": 22900,
+  "the-quiet-i-started-living-with": 19900,
+  "the-loop-within": 19900,
+  "when-understanding-begins": 14900,
+  "the-paradox-of-awareness": 22900,
+  "the-paradox-of-explanation": 19900,
+  "the-end-of-interpretation": 22900,
+  "the-paradox-of-reality": 22900,
+  "the-paradox-of-stillness": 19900,
+  "the-fiction-of-awareness": 22900,
+  "the-fiction-of-meaning": 19900,
+  "the-fiction-of-becoming": 19900,
+  "the-fiction-of-human": 22900,
+  "the-person-who-was-tired-of-being-strong": 14900,
+  "the-world-we-thought-we-saw": 19900,
+  "an-unknown-part-of-life": 22900,
+  "the-people-we-couldnt-save": 22900,
+  "between-birth-and-death": 19900,
+  "the-things-we-did-right-and-still-lost": 19900,
+  "the-life-we-forgot-while-building-a-life": 19900,
+  "the-world-that-never-leaves-us-alone": 19900,
+  "the-distance-between-two-minds": 22900,
+  "the-enough-that-never-arrived": 19900,
+});
+
 const withCurrentPrices = async (books) => {
-  const { data, error } = await supabase.from("books")
-    .select("slug, price_amount, visibility, is_active")
-    .in("slug", books.map(slugFor));
-  if (error) {
-    console.error("Greyveil book prices could not be loaded.", error);
-    return books.map((book) => ({ ...book, priceUnavailable: true }));
-  }
-  const records = new Map((data || []).map((item) => [item.slug, item]));
+  const { data, error } = await supabase.rpc("greyveil_public_catalog");
+  if (error) console.info("Greyveil public catalogue price lookup failed.", { code: error.code });
+  const records = new Map((Array.isArray(data?.books) ? data.books : []).map((item) => [item.slug, item]));
   return books.map((book) => {
-    const record = records.get(slugFor(book));
+    const slug = slugFor(book);
+    const record = records.get(slug) || records.get(DETAIL_ROUTE_SLUGS[book.title])
+      || (slug === "the-fiction-of-human" ? records.get("the-fiction-of-the-human") : null);
     const amount = Number(record?.price_amount);
-    const valid = record?.visibility === "paid" && record?.is_active !== false
-      && Number.isInteger(amount) && amount > 0;
+    const confirmed = Number.isInteger(amount) && amount > 0;
     return {
       ...book,
-      currentPrice: valid ? amount : null,
-      priceUnavailable: !valid,
+      currentPrice: confirmed ? amount : LIST_PRICES[slug] ?? null,
+      purchasable: confirmed && record.visibility === "paid" && record.is_active !== false,
     };
   });
 };
@@ -161,13 +185,14 @@ const makeBookCard = (book, { actions = true } = {}) => {
   const question = element("p", "store-book-question", book.core_question || "");
   const price = element("p", "store-book-price",
     book.currentPrice ? formatCurrency(book.currentPrice) : "Price unavailable");
-  if (book.priceUnavailable) price.dataset.status = "error";
+  if (!book.currentPrice) price.dataset.status = "error";
   card.append(imageLink, series, titleLink, question, price);
   titleLink.append(title);
   if (actions) {
     const group = element("div", "store-book-actions");
     group.append(link(detailPathFor(book), "store-button", "View details"));
-    const add = button("Add to cart");
+    const add = button(book.purchasable ? "Add to cart" : "Not on sale");
+    add.disabled = !book.purchasable;
     add.dataset.cartAdd = slugFor(book);
     add.addEventListener("click", () => {
       const saved = addToCart(book);
@@ -374,6 +399,8 @@ const renderProductActions = async () => {
   const status = element("span", "store-status");
   status.dataset.productPurchaseStatus = "";
   status.setAttribute("role", "status");
+  buy.hidden = true;
+  add.hidden = true;
   actions.append(price, buy, add, status);
   if (copy) copy.append(actions);
   else content.prepend(actions);
@@ -383,31 +410,13 @@ const renderProductActions = async () => {
     status.textContent = saved ? `${product.title} added to cart.` : "Cart could not be saved in this browser.";
     status.dataset.status = saved ? "success" : "error";
   });
-  try {
-    const { data, error } = await supabase.from("books")
-      .select("price_amount, visibility, is_active")
-      .eq("slug", slugFor(product))
-      .maybeSingle();
-    if (error) throw error;
-    if (!data || data.is_active === false || data.visibility !== "paid") {
-      throw new Error("A paid price is not configured for this title.");
-    }
-    const amount = Number(data.price_amount);
-    if (!Number.isInteger(amount) || amount <= 0) throw new Error("A valid paid price is not configured for this title.");
-    price.textContent = formatCurrency(amount);
-    price.dataset.status = "success";
-  } catch (error) {
-    console.error(`Price for "${product.title}" could not be verified.`, error);
-    price.hidden = true;
-    price.dataset.status = "error";
-    buy.hidden = true;
-    add.hidden = true;
-    buy.disabled = true;
-    add.disabled = true;
-    buy.title = "Checkout is unavailable until Greyveil confirms this book's price.";
-    status.textContent = "Purchases are currently unavailable for this book.";
-    status.dataset.status = "error";
-  }
+  const [priced] = await withCurrentPrices([product]);
+  price.textContent = priced.currentPrice ? formatCurrency(priced.currentPrice) : "Price unavailable";
+  buy.hidden = !priced.purchasable;
+  add.hidden = !priced.purchasable;
+  buy.disabled = !priced.purchasable;
+  add.disabled = !priced.purchasable;
+  if (!priced.purchasable) status.textContent = "Not on sale";
   await purchaseControlsReady;
   window.dispatchEvent(new CustomEvent("greyveil:purchases-refresh-labels"));
 };
