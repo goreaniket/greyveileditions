@@ -3,6 +3,17 @@
   "outputDirectory": ".",
   "redirects": [
     {
+      "source": "/projects/human-mind/index.html",
+      "has": [
+        {
+          "type": "host",
+          "value": "greyveileditions.vercel.app"
+        }
+      ],
+      "destination": "/projects/human-mind/",
+      "permanent": false
+    },
+    {
       "source": "/projects",
       "destination": "/library/",
       "permanent": true
